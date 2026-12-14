@@ -86,7 +86,7 @@
   - `PlayerResult` (readonly props `string $playerId`, `int $place`, `int $points`)
   - `ResultCalculator::calculate(PointsScheme $scheme, array $placesByPlayerId): list<PlayerResult>` — normalizes, then looks up points.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```php
 // PlacementNormalizerTest
@@ -121,9 +121,19 @@ public function testSpecTieExample(): void {
 public function testPlaceBeyondSchemeGivesZero(): void { /* 5 players, scheme of 4 rows, last place → 0 points */ }
 ```
 
-- [ ] **Step 2:** Run unit tests → FAIL (classes missing).
-- [ ] **Step 3:** Implement the classes with the signatures above. `ResultCalculator` takes `PlacementNormalizer` via constructor; result list ordered by place, then playerId.
-- [ ] **Step 4: Verify** unit tests pass, PHPStan clean.
+- [x] **Step 2:** Run unit tests → FAIL (classes missing).
+- [x] **Step 3:** Implement the classes with the signatures above. `ResultCalculator` takes `PlacementNormalizer` via constructor; result list ordered by place, then playerId.
+- [x] **Step 4: Verify** unit tests pass, PHPStan clean.
+
+**Task 2 verification notes:**
+- Implemented the five planned scoring classes and three scoring test classes; no persistence, routing, administration or DI changes.
+- Used incremental RED/GREEN cycles: normalization and calculation tests first failed on missing classes; scheme validation tests then failed because invalid schemes were not rejected. Implementations were added after those failures.
+- Full unit suite: 41 tests, 56 assertions, no warnings or deprecations, verified with randomized order and fixed seed 42 on PHP 8.4.20 / PHPUnit 11.5.58 in the Mac's DDEV container.
+- PHPStan level 6: no errors for production code and the new scoring tests.
+- Coverage includes competition-ranking ties, gaps, empty inputs and schemes, missing-place zero points, deterministic result ordering, readonly result fields, scheme/result snapshot independence and malformed scheme rows/types.
+- Scheme input is validated as a list; places are strictly consecutive integers and points strictly non-negative integers. Extra row metadata is not retained in the exported canonical scheme.
+- Independent source review of all eight new files: no security concerns or logic findings. The reviewer used the complete source supplied from Mac reads; actual execution was verified by the parent on the Mac because child tools lack remote-device routing.
+- Reviewed changes against `/Users/torstenfreyda/.cache/hermes/family-games-task2-20261214-180401/before`. No git mutations. Task 3 has not been started.
 
 ---
 
