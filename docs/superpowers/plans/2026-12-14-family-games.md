@@ -152,7 +152,7 @@ public function testPlaceBeyondSchemeGivesZero(): void { /* 5 players, scheme of
   - `StandingRow` (readonly: `string $playerId`, `string $displayName`, `?string $mediaUrl`, `int $points`, `int $gamesPlayed`, `int $rank`)
   - `StandingsRanker::rank(array $rows): list<StandingRow>` — input `list<array{playerId:string, displayName:string, mediaUrl:?string, points:int, gamesPlayed:int}>`; sort points desc, then displayName asc (case-insensitive); equal points share rank, next rank skipped.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```php
 public function testRunningTransitions(): void {
@@ -174,7 +174,17 @@ public function testTiesShareRank(): void {
 public function testZeroPointPlayersAreListed(): void { /* row with 0 points keeps its place at the end */ }
 ```
 
-- [ ] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4: Verify** tests pass, PHPStan clean.
+- [x] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4: Verify** tests pass, PHPStan clean.
+
+**Task 3 verification notes:**
+- Added `Session/GameStatus`, `Session/StatusRules`, `Standings/StandingRow` and `Standings/StandingsRanker`, with two focused unit test classes. No database, routing, administration or DI changes.
+- Incremental RED/GREEN cycles verified missing status classes, the missing save-status method and the missing ranker before implementation. A subsequent failing umlaut-ordering test demonstrated ASCII-only `strcasecmp` was insufficient; the implementation now compares explicit UTF-8 lowercase names.
+- Status tests cover every running start/stop decision, exact persisted enum values and all three starting statuses with zero, one and multiple results. In particular, an empty save preserves `running`, while clearing a `played` game returns it to `planned`.
+- Ranking tests cover shared and skipped ranks, leading ties, zero-point players, all-zero rankings, empty lists, case-insensitive ASCII/UTF-8 names, readonly result fields and unchanged player metadata/input. Ordering is case-insensitive Unicode string order, not locale-specific German collation.
+- Full suite passed with 61 tests and 91 assertions, both randomized and seed 42, without warnings or deprecations, on PHP 8.4.20 / PHPUnit 11.5.58 in the Mac's DDEV container. `mb_strtolower` availability was verified there.
+- PHPStan level 6 reports no errors for all production code and all unit tests.
+- Independent source-only review of all six new files: no security concerns, logic findings or suggestions. Test and static-analysis execution was verified by the parent on the Mac.
+- Reviewed scope against `/Users/torstenfreyda/.cache/hermes/family-games-task3-20261214-181412/before`; no git mutations. Task 4 has not been started.
 
 ---
 
