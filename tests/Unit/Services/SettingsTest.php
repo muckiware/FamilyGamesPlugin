@@ -2,8 +2,9 @@
 /**
  * @category   Shopware Plugin
  * @package    FamilyGamesPlugin
- * @copyright  Copyright (c) 2026 by muckiware
- * @author     muckiware
+ * @copyright  Copyright (c) 2026 by Muckiware
+ * @license    MIT
+ * @author     Muckiware
  */
 namespace FamilyGamesPlugin\Tests\Unit\Services;
 
@@ -13,7 +14,7 @@ use FamilyGamesPlugin\Services\SettingsInterface;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 
-final class SettingsTest extends TestCase
+class SettingsTest extends TestCase
 {
     public function testImplementsInterface(): void
     {

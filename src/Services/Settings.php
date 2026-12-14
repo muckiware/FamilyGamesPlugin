@@ -2,18 +2,19 @@
 /**
  * @category   Shopware Plugin
  * @package    FamilyGamesPlugin
- * @copyright  Copyright (c) 2026 by muckiware
- * @author     muckiware
+ * @copyright  Copyright (c) 2026 by Muckiware
+ * @license    MIT
+ * @author     Muckiware
  */
 namespace FamilyGamesPlugin\Services;
 
 use FamilyGamesPlugin\Core\ConfigPath;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 
-final class Settings implements SettingsInterface
+class Settings implements SettingsInterface
 {
     public function __construct(
-        private readonly SystemConfigService $systemConfigService,
+        protected readonly SystemConfigService $systemConfigService,
     ) {}
 
     public function isActive(?string $salesChannelId = null): bool

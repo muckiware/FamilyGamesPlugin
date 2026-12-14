@@ -2,8 +2,9 @@
 /**
  * @category   Shopware Plugin
  * @package    FamilyGamesPlugin
- * @copyright  Copyright (c) 2026 by muckiware
- * @author     muckiware
+ * @copyright  Copyright (c) 2026 by Muckiware
+ * @license    MIT
+ * @author     Muckiware
  */
 namespace FamilyGamesPlugin\Core;
 

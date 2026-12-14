@@ -2,8 +2,9 @@
 /**
  * @category   Shopware Plugin
  * @package    FamilyGamesPlugin
- * @copyright  Copyright (c) 2026 by muckiware
- * @author     muckiware
+ * @copyright  Copyright (c) 2026 by Muckiware
+ * @license    MIT
+ * @author     Muckiware
  */
 namespace FamilyGamesPlugin\Setup;
 
@@ -16,7 +17,7 @@ use Shopware\Core\System\CustomField\Aggregate\CustomFieldSet\CustomFieldSetEnti
 use Shopware\Core\System\CustomField\CustomFieldEntity;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
-final class CustomFieldInstaller
+class CustomFieldInstaller
 {
     private EntityRepository $customFieldSetRepository;
     private EntityRepository $customFieldRepository;

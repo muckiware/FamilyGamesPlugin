@@ -55,10 +55,19 @@
 **Interfaces:**
 - Produces: unit test command from Global Constraints; `routes.xml` importing `../../**/Controller/*Controller.php` with `type="attribute"` (as in MuckiFacilityPlugin).
 
-- [ ] **Step 1:** Apply conventions to existing classes (`FamilyGamesPlugin`, `Settings`, `Setup`, `CustomFieldInstaller`, `SettingsTest`). Behaviour unchanged.
-- [ ] **Step 2:** Create `tests/UnitTestBootstrap.php` (autoloader only, like MuckiSafePlugin: require `dirname(__DIR__, 4) . '/vendor/autoload.php'`, add PSR-4 for `FamilyGamesPlugin\\` → `src`, `FamilyGamesPlugin\\Tests\\` → `tests`) and `phpunit.unit.xml` with bootstrap `tests/UnitTestBootstrap.php` and testsuite directory `tests/Unit`.
-- [ ] **Step 3:** Create `src/Resources/config/routes.xml` (controller import as above; no controllers exist yet — the glob must not fail when empty; if Symfony errors on an empty glob, add this file in Task 6 instead).
-- [ ] **Step 4: Verify** unit tests (3 passing) and PHPStan clean; `ddev exec bin/console plugin:refresh` lists `FamilyGamesPlugin`.
+- [x] **Step 1:** Apply conventions to existing classes (`FamilyGamesPlugin`, `Settings`, `Setup`, `CustomFieldInstaller`, `SettingsTest`). Behaviour unchanged.
+- [x] **Step 2:** Create `tests/UnitTestBootstrap.php` (autoloader only, like MuckiSafePlugin: require `dirname(__DIR__, 4) . '/vendor/autoload.php'`, add PSR-4 for `FamilyGamesPlugin\\Tests\\` → `tests` and `FamilyGamesPlugin\\` → `src`) and `phpunit.unit.xml` with bootstrap `tests/UnitTestBootstrap.php` and testsuite directory `tests/Unit`.
+- [x] **Step 3:** Create `src/Resources/config/routes.xml` (controller import as above; no controllers exist yet — the glob must not fail when empty; if Symfony errors on an empty glob, add this file in Task 6 instead).
+- [x] **Step 4: Verify** unit tests (3 passing) and PHPStan clean; `ddev exec bin/console plugin:refresh` lists `FamilyGamesPlugin`.
+
+**Task 1 verification notes:**
+- Verified on the Mac in DDEV with PHP 8.4.20 and PHPUnit 11.5.58 (the plan's PHPUnit 9.6 assumption is outdated). The new unit configuration uses the 11.5 schema and fails on warnings, risky tests, deprecations, notices and empty suites.
+- Before setup, the planned unit command failed because `phpunit.unit.xml` did not exist. After setup: 3 tests, 3 assertions, no warnings or deprecations; PHPStan level 6 reports no errors.
+- `plugin:refresh` succeeded; `plugin:list` confirms `FamilyGamesPlugin` 1.0.0 is installed and active.
+- `cache:clear` and `debug:router` succeeded with the empty controller glob; no deferral to Task 6 is needed. The Settings service is wired to `SystemConfigService`; `/admin` returns HTTP 200.
+- `composer.json` already has the required MIT license and case-correct `FamilyGamesPlugin\\Tests\\` autoload namespace, so no change was necessary. The existing version `v1.0.0` is preserved; Task 9's `v0.1.0` assumption remains a decision for the user.
+- The existing `phpunit.xml` remains unchanged; its old-schema deprecation was present before this task. The new unit command is clean.
+- Reviewed against the pre-task snapshot at `/Users/torstenfreyda/.cache/hermes/family-games-task1-20261214-175023/before`; no behavior changes and no git mutations.
 
 ---
 

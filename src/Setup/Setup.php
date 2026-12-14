@@ -2,8 +2,9 @@
 /**
  * @category   Shopware Plugin
  * @package    FamilyGamesPlugin
- * @copyright  Copyright (c) 2026 by muckiware
- * @author     muckiware
+ * @copyright  Copyright (c) 2026 by Muckiware
+ * @license    MIT
+ * @author     Muckiware
  */
 namespace FamilyGamesPlugin\Setup;
 
@@ -12,9 +13,9 @@ use Shopware\Core\Framework\Plugin\Context\UninstallContext;
 use Shopware\Core\Framework\Plugin\Context\UpdateContext;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
-final class Setup
+class Setup
 {
-    public function __construct(private readonly ContainerInterface $container) {}
+    public function __construct(protected readonly ContainerInterface $container) {}
 
     public function install(InstallContext $context): void
     {
