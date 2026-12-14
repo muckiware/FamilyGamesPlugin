@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- Family Games DAL entities and database tables for players, games, sessions, participants, session games and results.
+
+### Changed
+- Games referenced by any session cannot be deleted, even if they have no results yet. Deactivate them instead to preserve the session's game history.
+- Players with results cannot be deleted; deleting a session removes its participant mappings, session games and results, but keeps player and game master data.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

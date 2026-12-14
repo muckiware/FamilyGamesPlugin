@@ -11,5 +11,28 @@
 
         <service id="FamilyGamesPlugin\Services\SettingsInterface" alias="FamilyGamesPlugin\Services\Settings"/>
 
+        <service id="FamilyGamesPlugin\Core\Content\Player\PlayerDefinition">
+            <tag name="shopware.entity.definition" entity="mucki_fg_player"/>
+        </service>
+        <service id="FamilyGamesPlugin\Core\Content\Game\GameDefinition">
+            <tag name="shopware.entity.definition" entity="mucki_fg_game"/>
+        </service>
+        <service id="FamilyGamesPlugin\Core\Content\Session\SessionDefinition">
+            <tag name="shopware.entity.definition" entity="mucki_fg_session"/>
+        </service>
+        <service id="FamilyGamesPlugin\Core\Content\Session\Aggregate\SessionPlayerDefinition">
+            <tag name="shopware.entity.definition" entity="mucki_fg_session_player"/>
+        </service>
+        <service id="FamilyGamesPlugin\Core\Content\SessionGame\SessionGameDefinition">
+            <tag name="shopware.entity.definition" entity="mucki_fg_session_game"/>
+        </service>
+        <service id="FamilyGamesPlugin\Core\Content\Result\ResultDefinition">
+            <tag name="shopware.entity.definition" entity="mucki_fg_result"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Core\Content\Player\PlayerMediaExtension">
+            <tag name="shopware.entity.extension"/>
+        </service>
+
     </services>
 </container>

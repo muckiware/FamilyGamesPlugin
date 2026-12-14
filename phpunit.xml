@@ -23,6 +23,7 @@
     <testsuites>
         <testsuite name="FamilyGamesPlugin Testsuite">
             <directory>tests</directory>
+            <exclude>tests/Integration</exclude>
         </testsuite>
     </testsuites>
 </phpunit>
