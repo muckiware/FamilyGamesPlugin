@@ -1,0 +1,46 @@
+{
+  "name": "muckiware/family-games-plugin",
+  "description": "Muckiware FamilyGames Plugin for muckidrive",
+  "version": "v1.0.0",
+  "keywords": [
+    "shopware6",
+    "muckidrive",
+    "familygames",
+    "plugin"
+  ],
+  "type": "shopware-platform-plugin",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "muckiware"
+    }
+  ],
+  "extra": {
+    "shopware-plugin-class": "FamilyGamesPlugin\\FamilyGamesPlugin",
+    "copyright": "(c) by muckiware",
+    "label": {
+      "de-DE": "Family Games",
+      "en-GB": "Family Games"
+    }
+  },
+  "require": {
+    "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+    "shopware/core": "~6.7.6"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "FamilyGamesPlugin\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "FamilyGamesPlugin\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "phpstan": "./vendor/bin/phpstan analyse -n --no-progress"
+  }
+}
