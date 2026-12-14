@@ -12,6 +12,14 @@ use PHPUnit\Framework\TestCase;
 
 class TestConfigurationTest extends TestCase
 {
+    public function testDefaultSuiteExcludesCommittedFixtureConcurrencyTests(): void
+    {
+        $configuration = simplexml_load_file(dirname(__DIR__, 2) . '/phpunit.xml');
+        self::assertNotFalse($configuration);
+        $excludes = array_map(static fn (\SimpleXMLElement $element): string => (string) $element, $configuration->xpath('//testsuite/exclude'));
+        self::assertContains('tests/Concurrency', $excludes);
+    }
+
     public function testDefaultSuiteExcludesDatabaseIntegrationTests(): void
     {
         $configuration = simplexml_load_file(dirname(__DIR__, 2) . '/phpunit.xml');

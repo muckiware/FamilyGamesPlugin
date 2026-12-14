@@ -34,5 +34,40 @@
             <tag name="shopware.entity.extension"/>
         </service>
 
+        <service id="FamilyGamesPlugin\Scoring\PlacementNormalizer"/>
+        <service id="FamilyGamesPlugin\Scoring\ResultCalculator">
+            <argument type="service" id="FamilyGamesPlugin\Scoring\PlacementNormalizer"/>
+        </service>
+        <service id="FamilyGamesPlugin\Standings\StandingsRanker"/>
+
+        <service id="FamilyGamesPlugin\Session\ResultLookup">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+        </service>
+        <service id="FamilyGamesPlugin\Session\ResultLookupInterface" alias="FamilyGamesPlugin\Session\ResultLookup"/>
+
+        <service id="FamilyGamesPlugin\Session\SessionGameService">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="mucki_fg_session_game.repository"/>
+            <argument type="service" id="mucki_fg_result.repository"/>
+            <argument type="service" id="FamilyGamesPlugin\Scoring\ResultCalculator"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Session\ParticipantService">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="mucki_fg_player.repository"/>
+            <argument type="service" id="mucki_fg_session_player.repository"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Session\WriteGuardSubscriber">
+            <argument type="service" id="FamilyGamesPlugin\Session\ResultLookupInterface"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Standings\StandingsReader">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="mucki_fg_player.repository"/>
+            <argument type="service" id="FamilyGamesPlugin\Standings\StandingsRanker"/>
+        </service>
+
     </services>
 </container>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Opt-in only: commits its own temporary fixtures ("FG Task5 Concurrency") and deletes exactly those ids.
+    Run inside DDEV with FAMILY_GAMES_CONCURRENCY_TEST=1; otherwise every test is skipped.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="tests/IntegrationTestBootstrap.php"
+         colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true">
+    <testsuites>
+        <testsuite name="FamilyGamesPlugin committed-fixture concurrency">
+            <directory suffix="Test.php">tests/Concurrency</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

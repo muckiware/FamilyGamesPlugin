@@ -24,6 +24,7 @@
         <testsuite name="FamilyGamesPlugin Testsuite">
             <directory>tests</directory>
             <exclude>tests/Integration</exclude>
+            <exclude>tests/Concurrency</exclude>
         </testsuite>
     </testsuites>
 </phpunit>

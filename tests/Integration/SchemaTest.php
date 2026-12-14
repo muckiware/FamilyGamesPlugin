@@ -17,6 +17,7 @@ use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Write\Validation\RestrictDeleteViolationException;
+use Shopware\Core\Framework\DataAbstractionLayer\Write\WriteException;
 use Shopware\Core\Framework\Plugin\KernelPluginLoader\DbalKernelPluginLoader;
 use Shopware\Core\Framework\Uuid\Uuid;
 use Shopware\Core\Kernel;
@@ -136,7 +137,17 @@ class SchemaTest extends TestCase
     public function testDeletingSessionGameCascadesResultsOnly(): void
     {
         $this->createResult();
+        try {
+            $this->repository('session_game')->delete([['id' => $this->ids['round']]], $this->context);
+            self::fail('Deleting a session game with results must be blocked by the write guard.');
+        } catch (WriteException $exception) {
+            self::assertContains('FAMILY_GAMES_HAS_RESULTS', array_column(iterator_to_array($exception->getErrors(), false), 'code'));
+        }
+        self::assertSame(1, $this->repository('result')->searchIds(new Criteria([$this->ids['result']]), $this->context)->getTotal());
+
+        $this->repository('result')->delete([['id' => $this->ids['result']]], $this->context);
         $this->repository('session_game')->delete([['id' => $this->ids['round']]], $this->context);
+        self::assertSame(0, $this->repository('session_game')->searchIds(new Criteria([$this->ids['round']]), $this->context)->getTotal());
         self::assertSame(0, $this->repository('result')->searchIds(new Criteria([$this->ids['result']]), $this->context)->getTotal());
         self::assertSame(1, $this->repository('session')->searchIds(new Criteria([$this->ids['session']]), $this->context)->getTotal());
         self::assertSame(1, $this->repository('session_game')->searchIds(new Criteria([$this->ids['secondRound']]), $this->context)->getTotal());

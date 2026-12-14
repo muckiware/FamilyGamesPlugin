@@ -215,12 +215,19 @@ public function testZeroPointPlayersAreListed(): void { /* row with 0 points kee
   - `mucki_fg_result.session_game_id` CASCADE, `.player_id` RESTRICT; UNIQUE (`session_game_id`,`player_id`)
 - **Tightening vs. spec (note it in CHANGELOG):** a game used in any session (even only planned) cannot be deleted — otherwise deleting the game would cascade into sessions. Deactivate instead.
 
-- [ ] **Step 1:** Write the migration and all definitions/entities/collections (pattern: `MuckiFacilityPlugin/src/Core/Content/BackupSchedule/*`, but without `WriteProtected` flags).
-- [ ] **Step 2: Verify schema**
+- [x] **Step 1:** Write the migration and all definitions/entities/collections (pattern: `MuckiFacilityPlugin/src/Core/Content/BackupSchedule/*`, but without `WriteProtected` flags).
+- [x] **Step 2: Verify schema**
   - `ddev exec bin/console plugin:install --activate FamilyGamesPlugin` (or `plugin:update` if installed) → success
   - `ddev exec bin/console dal:validate` → no errors for `mucki_fg_*`
   - `ddev mysql -e "SHOW CREATE TABLE mucki_fg_result\G"` shows the unique key and FKs above.
-- [ ] **Step 3: Verify** PHPStan clean, unit tests still pass.
+- [x] **Step 3: Verify** PHPStan clean, unit tests still pass.
+
+**Task 4 verification notes:**
+- Migration applied through `plugin:update`; all six repositories, tables, composite/unique keys and delete policies verified in DDEV. Added a media reverse association (`PlayerMediaExtension`) required by DAL validation.
+- Unit tests: 70 tests, 373 assertions; PHPStan level 6 clean for source and unit tests. Integration suite: 11 tests, 40 assertions, including the final repository-registration and exact foreign-key-policy checks. Fixtures use transactions with complete nested rollback.
+- `dal:validate`: no FamilyGames findings, unchanged pre-existing 169 errors in seven unrelated entities. Legacy `phpunit.xml` retains its existing schema deprecation; database tests are explicitly excluded there and opt-in through `phpunit.integration.xml`.
+- Independent read-only Claude Code review on the Mac passed after correcting default-suite isolation and nested rollback. The stricter deletion policy is documented in CHANGELOG.md. No git mutations.
+
 
 ---
 
@@ -240,11 +247,11 @@ public function testZeroPointPlayersAreListed(): void { /* row with 0 points kee
   - `ParticipantService::addParticipant(string $sessionId, string $playerId, Context $context): void` — player must exist, be active, not yet participant (`playerNotSelectable`).
   - `ParticipantService::selectablePlayers(string $sessionId, Context $context): PlayerCollection` — active, not yet participants, sorted by display name.
   - `ResultLookupInterface`: `hasResultsForParticipant(string $sessionId, string $playerId): bool`, `hasResultsForSessionGame(string $sessionGameId): bool` (DBAL queries).
-  - `WriteGuardSubscriber` on `PreWriteValidationEvent`: for `DeleteCommand` on `mucki_fg_session_player` / `mucki_fg_session_game` adds a violation (`FAMILY_GAMES_HAS_RESULTS`) if `ResultLookup` reports results; for Insert/Update on `mucki_fg_game` with `points_scheme` payload runs `PointsScheme::fromArray` and adds a violation on `InvalidPointsSchemeException`. Cascaded DB deletes (session delete) are not commands and therefore not blocked.
+  - `WriteGuardSubscriber` on `PreWriteValidationEvent`: for `DeleteCommand` on `mucki_fg_session_player` / `mucki_fg_session_game` adds a violation (`FAMILY_GAMES_HAS_RESULTS`) if `ResultLookup` reports results; for Insert/Update on `mucki_fg_game` with `points_scheme` payload runs `PointsScheme::fromArray` and adds a violation on `InvalidPointsSchemeException`. Session deletion remains allowed: the DAL also emits cascade DeleteCommands, so child commands are exempt only when their parent session is deleted in the same batch.
   - `StandingsReader::forSession(string $sessionId, Context $context): list<StandingRow>` — all participants (0 if no points), sums over results of `played` session games of that session.
   - `StandingsReader::allTime(Context $context): list<StandingRow>` — players with ≥1 result plus active players without results; sums over all `played` session games; `gamesPlayed` = count of result rows. Sums via DBAL, names/media via player repository with `media` association; `displayName` = nickname if non-empty, else first name; `mediaUrl` = `$media->getUrl()`; ranked with `StandingsRanker`.
 
-- [ ] **Step 1: Write failing tests** (mock `EntityRepository` and `Connection`; `transactional` mock invokes the closure)
+- [x] **Step 1: Write failing tests** (mock `EntityRepository` and `Connection`; `transactional` mock invokes the closure)
 
 ```php
 testSaveCreatesResultsAndSetsPlayed()        // scheme 7/6/5/4, places anna 1, ben 2 → create called with points 7 and 6; status update 'played'
@@ -262,7 +269,20 @@ testGuardAllowsParticipantDeletionWithoutResults()
 testGuardRejectsInvalidPointsScheme()
 ```
 
-- [ ] **Step 2:** Run → FAIL. **Step 3:** Implement and register in `services.xml` (subscriber tagged `kernel.event_subscriber`). **Step 4: Verify** unit tests pass, PHPStan clean, `ddev exec bin/console cache:clear` succeeds (container compiles).
+- [x] **Step 2:** Run → FAIL. **Step 3:** Implement and register in `services.xml` (subscriber tagged `kernel.event_subscriber`). **Step 4: Verify** unit tests pass, PHPStan clean, `ddev exec bin/console cache:clear` succeeds (container compiles).
+
+**Task 5 verification notes:**
+- Implemented `SessionGameService`, `ParticipantService`, `FamilyGamesException`, `ResultLookupInterface`/`ResultLookup`, `WriteGuardSubscriber` and `StandingsReader`, with explicit XML service registration. Added `IdNormalizer` for strict UUID validation and `PlayerDisplayName` for shared display-name ordering.
+- Result saves lock the session-game row, then current result rows, then current participant mappings inside the transaction. Participant membership and placement limits use a `FOR SHARE` current read, not a possibly stale outer-transaction DAL snapshot. Existing inactive participants can still receive results. The entire previous result set is replaced and status rules are respected.
+- Participant additions serialize on the session row and recheck the mapping before insertion. Selection excludes inactive/existing participants and uses the display-name order.
+- The guard validates storage JSON for every game Insert/Update command, including nested DAL writes, with `FAMILY_GAMES_INVALID_POINTS_SCHEME`. Individual participant/session-game deletions with results raise `FAMILY_GAMES_HAS_RESULTS`. The actual DAL emits cascade delete commands too; child commands are exempt only when their parent session is deleted in the same batch, keeping whole-session deletion valid.
+- `ResultLookupInterface::findSessionIdOfSessionGame()` supports that cascade decision. Domain exceptions expose stable error codes through `getErrorCode()` for future consumers; user-facing messages are German.
+- Standings count only played session games; session standings retain zero-point participants; all-time standings include active players and inactive players with result history. Names/media are loaded through DAL, sums through parameterized DBAL queries.
+- Final parent-executed checks: unit suite 140 tests / 672 assertions; normal integration suite 21 tests / 93 assertions; explicit concurrency suite 2 tests / 18 assertions; PHPStan level 6 clean for source and all unit tests. `cache:clear` and targeted service-container inspection passed; `/admin` returns HTTP 200.
+- Concurrency suite command: `ddev exec env XDEBUG_MODE=off MUCKIWARE_ROOT=/var/www/html FAMILY_GAMES_CONCURRENCY_TEST=1 vendor/bin/phpunit --configuration=custom/static-plugins/FamilyGamesPlugin/phpunit.concurrency.xml`. It requires DDEV and explicit opt-in, is excluded from default suites, and uses only its own random committed fixtures with targeted cleanup.
+- Real two-connection/process verification: NOWAIT and the actual second-save lock-timeout counter-probe confirm the lock; a waiting second save completes after the first commit and leaves only its own replacement rows. A separate stale-snapshot test confirms that a concurrently removed participant is rejected. Cleanup read-back found zero remaining concurrency players, games or sessions.
+- Independent read-only Claude Code reviews passed the Task 5 contract and the current-read/concurrency follow-up. Suggestions about arbitrary administrative reassignment and corrupted legacy data remain outside this task; no Task 6 code was added.
+- DAL validation remains at the known baseline of 169 errors in seven unrelated entities, with no FamilyGames findings. No git mutations. Reviewed against `/Users/torstenfreyda/.cache/hermes/family-games-task5-20261214-185143/before`. Task 6 has not been started.
 
 ---
 
