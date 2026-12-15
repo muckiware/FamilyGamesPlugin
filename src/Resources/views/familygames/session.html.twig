@@ -1,0 +1,81 @@
+{% extends '@FamilyGamesPlugin/familygames/base.html.twig' %}
+
+{% block title %}{{ session.title ?: 'Spieleabend' }}{% endblock %}
+
+{% block content %}
+    {% set statusLabels = { planned: 'Geplant', running: 'Läuft', played: 'Gespielt' } %}
+    <h1>{{ session.title ?: 'Spieleabend' }}</h1>
+    <p class="fg-muted">{{ session.startDate|date('d.m.Y') }}</p>
+
+    <h2>Tabelle</h2>
+    {% if standings is empty %}
+        <div class="fg-card fg-empty">Noch keine Spieler in diesem Spieleabend.</div>
+    {% else %}
+        <table class="fg-table">
+            <thead>
+            <tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col" class="fg-num">Punkte</th><th scope="col" class="fg-num">Spiele</th></tr>
+            </thead>
+            <tbody>
+            {% for row in standings %}
+                <tr class="{{ row.rank == 1 and row.points > 0 ? 'fg-rank-1' : '' }}">
+                    <td><span class="fg-rank">{{ row.rank }}</span></td>
+                    <td>{{ row.displayName }}</td>
+                    <td class="fg-num">{{ row.points }}</td>
+                    <td class="fg-num">{{ row.gamesPlayed }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Spiele</h2>
+    {% if games is empty %}
+        <div class="fg-card fg-empty">Für diesen Spieleabend sind noch keine Spiele geplant.</div>
+    {% else %}
+        <ul class="fg-list">
+            {% for game in games %}
+                {% set runningUrl = path('familygames.running', { sessionId: session.id, sessionGameId: game.id }) %}
+                <li class="fg-card">
+                    <div class="fg-row">
+                        <div>
+                            <strong>{{ game.position }}. {{ game.name }}</strong>
+                            <span class="fg-badge fg-status-{{ game.status }}">{{ statusLabels[game.status] ?? game.status }}</span>
+                        </div>
+                        <div class="fg-actions">
+                            <a class="fg-btn fg-btn-primary" href="{{ path('familygames.result', { sessionId: session.id, sessionGameId: game.id }) }}">
+                                {{ game.status == 'played' ? 'Korrigieren' : 'Ergebnis eintragen' }}
+                            </a>
+                            {% if game.status == 'planned' %}
+                                <form method="post" action="{{ runningUrl }}">
+                                    <input type="hidden" name="action" value="start">
+                                    <button class="fg-btn" type="submit">Starten</button>
+                                </form>
+                            {% elseif game.status == 'running' %}
+                                <form method="post" action="{{ runningUrl }}">
+                                    <input type="hidden" name="action" value="stop">
+                                    <button class="fg-btn" type="submit">Beenden</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <h2>Spieler hinzufügen</h2>
+    {% if selectablePlayers is empty %}
+        <div class="fg-card fg-muted">Alle aktiven Spieler nehmen bereits teil.</div>
+    {% else %}
+        <form class="fg-card fg-form-inline" method="post" action="{{ path('familygames.participant', { sessionId: session.id }) }}">
+            <label for="fg-player">Spieler</label>
+            <select id="fg-player" name="playerId" required>
+                <option value="">Bitte auswählen</option>
+                {% for player in selectablePlayers %}
+                    <option value="{{ player.id }}">{{ player.displayName }}</option>
+                {% endfor %}
+            </select>
+            <button class="fg-btn fg-btn-primary" type="submit">Spieler hinzufügen</button>
+        </form>
+    {% endif %}
+{% endblock %}

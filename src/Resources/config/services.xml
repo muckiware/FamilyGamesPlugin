@@ -69,5 +69,35 @@
             <argument type="service" id="FamilyGamesPlugin\Standings\StandingsRanker"/>
         </service>
 
+        <!-- Login-free frontend: own route scope, public only below /familygames -->
+        <service id="FamilyGamesPlugin\Framework\Routing\FamilyGamesRouteScope">
+            <tag name="shopware.route_scope"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Frontend\SameOriginGuard"/>
+
+        <service id="FamilyGamesPlugin\Frontend\FrontendRenderer">
+            <argument type="service" id="Shopware\Core\Framework\Adapter\Twig\TemplateFinder"/>
+            <argument type="service" id="twig"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Frontend\FrontendPageLoader">
+            <argument type="service" id="mucki_fg_session.repository"/>
+            <argument type="service" id="mucki_fg_session_game.repository"/>
+            <argument type="service" id="FamilyGamesPlugin\Standings\StandingsReader"/>
+            <argument type="service" id="FamilyGamesPlugin\Session\ParticipantService"/>
+        </service>
+
+        <service id="FamilyGamesPlugin\Controller\FrontendController" public="true">
+            <argument type="service" id="FamilyGamesPlugin\Frontend\SameOriginGuard"/>
+            <argument type="service" id="FamilyGamesPlugin\Frontend\FrontendPageLoader"/>
+            <argument type="service" id="FamilyGamesPlugin\Frontend\FrontendRenderer"/>
+            <argument type="service" id="FamilyGamesPlugin\Session\SessionGameService"/>
+            <argument type="service" id="FamilyGamesPlugin\Session\ParticipantService"/>
+            <call method="setContainer">
+                <argument type="service" id="service_container"/>
+            </call>
+        </service>
+
     </services>
 </container>

@@ -25,6 +25,7 @@
             <directory>tests</directory>
             <exclude>tests/Integration</exclude>
             <exclude>tests/Concurrency</exclude>
+            <exclude>tests/Http</exclude>
         </testsuite>
     </testsuites>
 </phpunit>

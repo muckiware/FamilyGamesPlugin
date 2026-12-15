@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Opt-in only: real HTTP requests against https://muckidirve.ddev.site with its own temporary committed
+    fixtures ("FG Task6 HTTP"); exactly those ids are deleted afterwards.
+    Run inside DDEV with FAMILY_GAMES_HTTP_TEST=1; otherwise every test is skipped.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="tests/IntegrationTestBootstrap.php"
+         colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true">
+    <testsuites>
+        <testsuite name="FamilyGamesPlugin real HTTP smoke">
+            <directory suffix="Test.php">tests/Http</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

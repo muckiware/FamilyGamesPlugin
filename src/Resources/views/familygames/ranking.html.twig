@@ -1,0 +1,32 @@
+{% extends '@FamilyGamesPlugin/familygames/base.html.twig' %}
+
+{% block title %}Ewige Tabelle{% endblock %}
+
+{% block content %}
+    <img class="fg-banner" src="{{ asset('bundles/familygamesplugin/img/podium-banner.png', 'asset') }}" alt="">
+    <h1>Ewige Tabelle</h1>
+    <p class="fg-muted">Alle gespielten Spiele aller Spieleabende.</p>
+
+    {% if standings is empty %}
+        <div class="fg-card fg-empty">Noch keine Spieler oder Ergebnisse vorhanden.</div>
+    {% else %}
+        <table class="fg-table">
+            <thead>
+            <tr><th scope="col">Platz</th><th scope="col">Name</th><th scope="col" class="fg-num">Punkte</th><th scope="col" class="fg-num">Spiele</th></tr>
+            </thead>
+            <tbody>
+            {% for row in standings %}
+                <tr class="{{ row.rank == 1 ? 'fg-rank-1' : '' }}">
+                    <td><span class="fg-rank">{{ row.rank }}</span></td>
+                    <td>
+                        {% if row.mediaUrl %}<img class="fg-avatar" src="{{ row.mediaUrl }}" alt="" loading="lazy">{% endif %}
+                        {{ row.displayName }}
+                    </td>
+                    <td class="fg-num">{{ row.points }}</td>
+                    <td class="fg-num">{{ row.gamesPlayed }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

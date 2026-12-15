@@ -1,0 +1,46 @@
+{% extends '@FamilyGamesPlugin/familygames/base.html.twig' %}
+
+{% block title %}Ergebnis eintragen{% endblock %}
+
+{% block content %}
+    <p><a href="{{ path('familygames.session', { sessionId: session.id }) }}">← {{ session.title ?: 'Spieleabend' }}</a></p>
+    <h1>{{ game.status == 'played' ? 'Korrigieren' : 'Ergebnis eintragen' }}: {{ game.name }}</h1>
+    <p class="fg-muted">Platz je Spieler wählen. Gleiche Plätze sind erlaubt; „–“ heißt: hat nicht mitgespielt.</p>
+
+    {% if participants is empty %}
+        <div class="fg-card fg-empty">Diesem Spieleabend sind noch keine Spieler zugeordnet.</div>
+    {% else %}
+        {% set count = participants|length %}
+        <form method="post" action="{{ path('familygames.result.save', { sessionId: session.id, sessionGameId: game.id }) }}">
+            {% for participant in participants %}
+                {% if submitted is defined %}
+                    {% set chosen = (submitted[participant.id] ?? '') ~ '' %}
+                {% else %}
+                    {% set chosen = (places[participant.id] ?? '') ~ '' %}
+                {% endif %}
+                {% if chosen != '' and (chosen < 1 or chosen > count) %}
+                    {% set chosen = '' %}
+                {% endif %}
+                {% set fieldId = 'fg-' ~ loop.index %}
+                <fieldset>
+                    <legend>{{ participant.displayName }}</legend>
+                    <div class="fg-choices">
+                        {% for place in 1..count %}
+                            <div class="fg-choice">
+                                <input type="radio" id="{{ fieldId }}-{{ place }}" name="places[{{ participant.id }}]" value="{{ place }}"{% if chosen == place ~ '' %} checked{% endif %}>
+                                <label for="{{ fieldId }}-{{ place }}" aria-label="Platz {{ place }}">{{ place }}</label>
+                            </div>
+                        {% endfor %}
+                        <div class="fg-choice fg-choice-none">
+                            <input type="radio" id="{{ fieldId }}-none" name="places[{{ participant.id }}]" value=""{% if chosen == '' %} checked{% endif %}>
+                            <label for="{{ fieldId }}-none" title="hat nicht mitgespielt">– <span class="fg-hide-sm">&nbsp;hat nicht mitgespielt</span></label>
+                        </div>
+                    </div>
+                </fieldset>
+            {% endfor %}
+            <div class="fg-sticky-save">
+                <button class="fg-btn fg-btn-primary" type="submit">Speichern</button>
+            </div>
+        </form>
+    {% endif %}
+{% endblock %}

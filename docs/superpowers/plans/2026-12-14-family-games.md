@@ -299,7 +299,7 @@ testGuardRejectsInvalidPointsScheme()
 - Consumes: Task 5 services and `StandingsReader`; repositories for session listing.
 - Produces:
   - `FamilyGamesRouteScope extends AbstractRouteScope`: `ID = 'familygames'`, allowed path `familygames`, `isAllowed()` true (pattern: `custom/muckiware/master/Framework/Routing/AdministrationRouteScope.php`, but **not** `ApiContextRouteScopeDependant`).
-  - `SameOriginGuard::isSameOrigin(Request $request): bool` — true if `Origin` header host equals `$request->getHost()`; if no `Origin`, same check on `Referer`; neither → false.
+  - `SameOriginGuard::isSameOrigin(Request $request): bool` — compares the exact normalized scheme/host/effective-port tuple with the request origin. A present invalid/foreign `Origin` never falls back to `Referer`; only when `Origin` is absent may an absolute same-origin `Referer` be used. Neither header → false.
   - Routes (all `defaults: ['_routeScope' => ['familygames'], 'auth_required' => false]`):
 
 | Method | Path | Name | Behaviour |
@@ -321,7 +321,7 @@ testGuardRejectsInvalidPointsScheme()
   - CSS custom properties: `--fg-brand-1: #3F58DE; --fg-brand-2: #4B33B8; --fg-text: #1E2447; --fg-accent: #FF5D5D; --fg-highlight: #FFB627`; light background; primary buttons and selected placement buttons use the brand gradient; rank 1 highlighted with `--fg-highlight`.
 - Templates: `@FamilyGamesPlugin/familygames/*.html.twig` via Shopware `TemplateFinderInterface::find()` (as in `AdministrationController::index`). CSS inline in `base.html.twig`; tap targets ≥ 44px; radio buttons rendered as large buttons via `input:checked + label`; no JavaScript. German texts: "Spieleabende", "Ewige Tabelle", "Ergebnis eintragen", "Korrigieren", "Läuft", "Gespielt", "Geplant", "Spieler hinzufügen", "Speichern", "hat nicht mitgespielt".
 
-- [ ] **Step 0: Copy brand assets** into `src/Resources/public/img/` (only these five files; the zip and the other sizes stay in `images/`):
+- [x] **Step 0: Copy brand assets** into `src/Resources/public/img/` (only these five files; the zip and the other sizes stay in `images/`):
 
 ```bash
 cd custom/static-plugins/FamilyGamesPlugin
@@ -335,16 +335,28 @@ cp images/concept-b-podium-banner-1024x576.png                    src/Resources/
 rm -rf "$TMP"
 ```
 
-- [ ] **Step 1:** Write `SameOriginGuardTest` (matching Origin → true; foreign Origin → false; no Origin + matching Referer → true; neither → false). Run → FAIL. Implement → PASS.
-- [ ] **Step 2:** Implement route scope, controller, templates; `ddev exec bin/console cache:clear`.
-- [ ] **Step 3: Verify** with a test session created via `ddev mysql` or the admin API (2 players, 1 game with scheme 7/6, 1 session):
+- [x] **Step 1:** Write `SameOriginGuardTest` (matching Origin → true; foreign Origin → false; no Origin + matching Referer → true; neither → false). Run → FAIL. Implement → PASS.
+- [x] **Step 2:** Implement route scope, controller, templates; `ddev exec bin/console cache:clear`.
+- [x] **Step 3: Verify** with a test session created via `ddev mysql` or the admin API (2 players, 1 game with scheme 7/6, 1 session):
   - `curl -sk -o /dev/null -w '%{http_code}' https://muckidirve.ddev.site/familygames` → `200`; same for session, result and ranking pages.
   - `curl -sk -X POST -H 'Origin: https://muckidirve.ddev.site' -d 'places[<p1>]=1&places[<p2>]=2' .../result` → `303`; session page then shows 7 and 6 points, game "Gespielt".
   - Same POST without `Origin`/`Referer` → `403`.
   - `/api/_info/version` without token still → `401` (API not opened).
   - After `ddev exec bin/console assets:install`: `curl -sk -o /dev/null -w '%{http_code}' https://muckidirve.ddev.site/bundles/familygamesplugin/img/logo-wide.svg` → `200` (same for the other four files); the page HTML contains the favicon and `apple-touch-icon` links.
   - Open `/familygames` in the browser at iPad width (Playwright `browser_resize` 820×1180) and confirm the result page is usable without zooming; take screenshots of the start page and the ranking page to check logo, podium banner and colours.
-- [ ] **Step 4: Verify** unit tests pass, PHPStan clean.
+- [x] **Step 4: Verify** unit tests pass, PHPStan clean.
+
+**Task 6 verification notes:**
+- Implemented all seven routes under the dedicated `familygames` scope, the public controller, `SameOriginGuard`, five Twig templates and explicit DI. Read-only `FrontendPageLoader` and `FrontendRenderer` keep DAL loading and TemplateFinder/Twig rendering separate from POST handling. No Storefront/Checkout dependency, JavaScript application bundle or Task 7 code was added.
+- Strengthened the original host-only guard to compare scheme, case-insensitive hostname and effective port. Present invalid/null/foreign/multiple Origin values never fall back to Referer; only an absent Origin permits an absolute same-origin Referer. Trusted proxies and global API authentication were not broadened.
+- Copied exactly the five planned assets; SHA-256 comparison confirmed byte identity with the original ZIP entries/banner. `assets:install` succeeded and all asset URLs returned 200 with the expected content types.
+- Final independently executed gates: unit suite 201 tests / 832 assertions; normal integration 21 / 93; explicit HTTP suite 6 / 253; explicit concurrency suite 2 / 18; PHPStan level 6 clean for source and all unit tests. All five Twig templates lint successfully. Cache build and targeted controller-container inspection passed.
+- Real HTTP coverage confirms GET 200, successful POST 303 with exact 7/6-point rows and played status, foreign/missing-origin 403 without writes, wrong-session/malformed identifiers 404, malformed forms/domain errors 422, escaped stored XSS payloads, native start/stop/participant actions and Admin API 401 without a token.
+- Added a regression for out-of-range submitted placements: after a 422, an invalid choice visibly selects the explicit did-not-play option while valid choices remain selected. HTTP tests use narrowly owned committed UUID fixtures, require DDEV plus `FAMILY_GAMES_HTTP_TEST=1`, are excluded from default suites and verify cleanup.
+- Native Chrome 158 on the Mac was tested at 820×1180 and 390×844 through a local dedicated headless/CDP process. No horizontal overflow, broken images or application script tags were found; interactive targets were at least 44 px. Actual radio clicks and native form submission stored Anna 7 / Ben 6 and showed `Gespielt`.
+- Five screenshots plus a machine-readable browser report are in `var/qa/task6-screenshots/`: `ipad-index.png`, `ipad-result.png`, `ipad-session-saved.png`, `ipad-ranking.png`, `mobile-result.png`, `browser-report.json`. Visual review found no blocking issue; the tight index heading/card gap was corrected to 20 px and verified by a failing-then-passing browser check. The original podium image remains unmodified.
+- Independent read-only Claude Code security/logic review passed. Rendering remains login-free by design and intended for the trusted deployment environment. Temporary HTTP/browser fixtures were removed and read-back showed zero remaining owned rows.
+- Baseline DAL findings remain 169 errors in seven unrelated entities, with no FamilyGames findings. No git mutations. Reviewed against `/Users/torstenfreyda/.cache/hermes/family-games-task6-20261215-075530/before`. Task 7 has not been started.
 
 ---
 

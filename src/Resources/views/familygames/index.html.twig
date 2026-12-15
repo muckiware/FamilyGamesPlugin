@@ -1,0 +1,31 @@
+{% extends '@FamilyGamesPlugin/familygames/base.html.twig' %}
+
+{% block title %}Spieleabende{% endblock %}
+
+{% block content %}
+    <div class="fg-row fg-page-heading">
+        <h1>Spieleabende</h1>
+        <a class="fg-btn fg-btn-primary" href="{{ path('familygames.ranking') }}">Ewige Tabelle</a>
+    </div>
+
+    {% if sessions is empty %}
+        <div class="fg-card fg-empty">Noch keine Spieleabende vorhanden. Spieleabende werden in der Administration angelegt.</div>
+    {% else %}
+        <ul class="fg-list">
+            {% for session in sessions %}
+                <li class="fg-card">
+                    <div class="fg-row">
+                        <div>
+                            <a href="{{ path('familygames.session', { sessionId: session.id }) }}"><strong>{{ session.title ?: 'Spieleabend' }}</strong></a>
+                            {% if session.running %}<span class="fg-badge fg-status-running">Läuft</span>{% endif %}
+                            <div class="fg-muted">
+                                {{ session.startDate|date('d.m.Y') }} · {{ session.playerCount }} Spieler · {{ session.playedCount }} von {{ session.gameCount }} Spielen gespielt
+                            </div>
+                        </div>
+                        <a class="fg-btn" href="{{ path('familygames.session', { sessionId: session.id }) }}">Öffnen</a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
