@@ -1,0 +1,73 @@
+{
+    "mucki-fg-family-games": {
+        "general": {
+            "mainMenuLabel": "FamilyGames",
+            "description": "Spieler, Spiele und Spieleabende verwalten",
+            "save": "Speichern",
+            "cancel": "Abbrechen",
+            "back": "Zurück zur Liste",
+            "saveSuccess": "Gespeichert.",
+            "deleteSuccess": "Gelöscht.",
+            "loadError": "Daten konnten nicht geladen werden."
+        },
+        "tabs": {
+            "players": "Spieler",
+            "games": "Spiele",
+            "sessions": "Spieleabende"
+        },
+        "sessions": {
+            "placeholderTitle": "Spieleabende",
+            "placeholderText": "Die Verwaltung der Spieleabende folgt in einem späteren Ausbauschritt."
+        },
+        "player": {
+            "createButton": "Spieler anlegen",
+            "cardTitle": "Spieler",
+            "imageCardTitle": "Bild",
+            "titleNew": "Neuer Spieler",
+            "emptyState": "Noch keine Spieler angelegt.",
+            "columnImage": "Bild",
+            "columnDisplayName": "Anzeigename",
+            "firstName": "Vorname",
+            "lastName": "Nachname",
+            "nickname": "Spitzname",
+            "birthday": "Geburtstag",
+            "gender": "Geschlecht",
+            "genderNone": "Keine Angabe",
+            "genders": {
+                "female": "Weiblich",
+                "male": "Männlich",
+                "diverse": "Divers"
+            },
+            "active": "Aktiv",
+            "image": "Spielerbild",
+            "confirmDelete": "Soll der Spieler „{name}“ wirklich gelöscht werden?"
+        },
+        "game": {
+            "createButton": "Spiel anlegen",
+            "cardTitle": "Spiel",
+            "titleNew": "Neues Spiel",
+            "emptyState": "Noch keine Spiele angelegt.",
+            "name": "Name",
+            "description": "Beschreibung",
+            "active": "Aktiv",
+            "confirmDelete": "Soll das Spiel „{name}“ wirklich gelöscht werden?"
+        },
+        "pointsScheme": {
+            "cardTitle": "Punkteschema",
+            "help": "Plätze ohne Eintrag erhalten 0 Punkte. Ein leeres Schema ist erlaubt.",
+            "place": "Platz",
+            "points": "Punkte",
+            "addRow": "Platz hinzufügen",
+            "removeRow": "Entfernen",
+            "empty": "Kein Platz definiert – alle Plätze erhalten 0 Punkte.",
+            "invalid": "Punkte müssen ganze Zahlen ab 0 sein."
+        },
+        "error": {
+            "title": "Fehler",
+            "deleteRestricted": "Löschen nicht möglich – bitte stattdessen deaktivieren. ({detail})",
+            "invalidPointsScheme": "Das Punkteschema ist ungültig. ({detail})",
+            "hasResults": "Es sind bereits Ergebnisse vorhanden. ({detail})",
+            "generic": "Die Aktion ist fehlgeschlagen. ({detail})"
+        }
+    }
+}

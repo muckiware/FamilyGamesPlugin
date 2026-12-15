@@ -1,0 +1,61 @@
+{% block mucki_fg_index %}
+    <sw-page class="mucki-fg-index">
+        {% block mucki_fg_index_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>{{ $t('mucki-fg-family-games.general.mainMenuLabel') }}</h2>
+            </template>
+        {% endblock %}
+
+        {% block mucki_fg_index_smart_bar_actions %}
+            <template #smart-bar-actions>
+                <sw-button
+                    v-if="createRoute"
+                    variant="primary"
+                    class="mucki-fg-index__create-button"
+                    :disabled="!acl.can('mucki_fg.creator')"
+                    :router-link="createRoute"
+                >
+                    {{ createLabel }}
+                </sw-button>
+            </template>
+        {% endblock %}
+
+        <template #content>
+            {% block mucki_fg_index_content %}
+                <sw-card-view>
+                    <sw-tabs
+                        default-item="players"
+                        class="mucki-fg-index__tabs"
+                        position-identifier="mucki-fg-index-tabs"
+                    >
+                        <template #default>
+                            <sw-tabs-item
+                                v-for="tabName in tabs"
+                                :key="tabName"
+                                :class="'mucki-fg-index__tab-' + tabName"
+                                :active-tab="tab"
+                                :name="tabName"
+                                :route="{ name: 'mucki.fg.family.games.index', params: { tab: tabName } }"
+                            >
+                                {{ $t('mucki-fg-family-games.tabs.' + tabName) }}
+                            </sw-tabs-item>
+                        </template>
+                    </sw-tabs>
+
+                    <mucki-fg-player-list v-if="tab === 'players'" />
+
+                    <mucki-fg-game-list v-else-if="tab === 'games'" />
+
+                    <sw-card
+                        v-else
+                        class="mucki-fg-index__sessions-placeholder"
+                        position-identifier="mucki-fg-sessions-placeholder"
+                        :title="$t('mucki-fg-family-games.sessions.placeholderTitle')"
+                    >
+                        <p>{{ $t('mucki-fg-family-games.sessions.placeholderText') }}</p>
+                    </sw-card>
+                </sw-card-view>
+            {% endblock %}
+        </template>
+    </sw-page>
+{% endblock %}

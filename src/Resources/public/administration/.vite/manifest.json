@@ -1,0 +1,76 @@
+{
+  "_api-error-BNSf9-Zb.js": {
+    "file": "assets/api-error-BNSf9-Zb.js",
+    "name": "api-error"
+  },
+  "_points-scheme-BkHSbKy5.js": {
+    "file": "assets/points-scheme-BkHSbKy5.js",
+    "name": "points-scheme"
+  },
+  "main.js": {
+    "file": "assets/family-games-plugin-BOx4ZYhI.js",
+    "name": "family-games-plugin",
+    "src": "main.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "module/mucki-fg-family-games/page/mucki-fg-index/index.js",
+      "module/mucki-fg-family-games/page/mucki-fg-player-list/index.js",
+      "module/mucki-fg-family-games/page/mucki-fg-player-detail/index.js",
+      "module/mucki-fg-family-games/page/mucki-fg-game-list/index.js",
+      "module/mucki-fg-family-games/page/mucki-fg-game-detail/index.js",
+      "module/mucki-fg-family-games/component/mucki-fg-points-scheme-editor/index.js"
+    ]
+  },
+  "module/mucki-fg-family-games/component/mucki-fg-points-scheme-editor/index.js": {
+    "file": "assets/index-CCDtIL9H.js",
+    "name": "index",
+    "src": "module/mucki-fg-family-games/component/mucki-fg-points-scheme-editor/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_points-scheme-BkHSbKy5.js"
+    ]
+  },
+  "module/mucki-fg-family-games/page/mucki-fg-game-detail/index.js": {
+    "file": "assets/index-CKn04lNB.js",
+    "name": "index",
+    "src": "module/mucki-fg-family-games/page/mucki-fg-game-detail/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_points-scheme-BkHSbKy5.js",
+      "_api-error-BNSf9-Zb.js"
+    ]
+  },
+  "module/mucki-fg-family-games/page/mucki-fg-game-list/index.js": {
+    "file": "assets/index-DSyT0u3j.js",
+    "name": "index",
+    "src": "module/mucki-fg-family-games/page/mucki-fg-game-list/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_api-error-BNSf9-Zb.js"
+    ]
+  },
+  "module/mucki-fg-family-games/page/mucki-fg-index/index.js": {
+    "file": "assets/index-Ch7q29aw.js",
+    "name": "index",
+    "src": "module/mucki-fg-family-games/page/mucki-fg-index/index.js",
+    "isDynamicEntry": true
+  },
+  "module/mucki-fg-family-games/page/mucki-fg-player-detail/index.js": {
+    "file": "assets/index-EsvwZTUd.js",
+    "name": "index",
+    "src": "module/mucki-fg-family-games/page/mucki-fg-player-detail/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_api-error-BNSf9-Zb.js"
+    ]
+  },
+  "module/mucki-fg-family-games/page/mucki-fg-player-list/index.js": {
+    "file": "assets/index-AJ628zO5.js",
+    "name": "index",
+    "src": "module/mucki-fg-family-games/page/mucki-fg-player-list/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_api-error-BNSf9-Zb.js"
+    ]
+  }
+}

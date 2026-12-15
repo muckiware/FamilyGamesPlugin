@@ -1,0 +1,69 @@
+{% block mucki_fg_player_list %}
+    <div class="mucki-fg-player-list">
+        <sw-entity-listing
+            v-if="players && players.total > 0"
+            :is-loading="isLoading"
+            :items="players"
+            :repository="repository"
+            :columns="columns"
+            :show-selection="false"
+            :show-settings="false"
+            :allow-inline-edit="false"
+            :allow-column-edit="false"
+            :full-page="false"
+            :allow-edit="acl.can('mucki_fg.editor')"
+            :allow-view="acl.can('mucki_fg.viewer')"
+            :allow-delete="acl.can('mucki_fg.deleter')"
+            detail-route="mucki.fg.family.games.player.detail"
+            identifier="mucki-fg-player-list"
+            @delete-item-finish="onDeleteFinish"
+            @delete-item-failed="onDeleteFailed"
+        >
+            <template #column-media="{ item }">
+                <sw-media-preview-v2
+                    v-if="item.media"
+                    class="mucki-fg-player-list__image"
+                    :source="item.media"
+                />
+                <span v-else>–</span>
+            </template>
+
+            <template #column-displayName="{ item }">
+                <router-link :to="{ name: 'mucki.fg.family.games.player.detail', params: { id: item.id } }">
+                    {{ displayName(item) }}
+                </router-link>
+            </template>
+
+            <template #column-birthday="{ item }">
+                {{ item.birthday ? dateFilter(item.birthday) : '–' }}
+            </template>
+
+            <template #column-active="{ item }">
+                <sw-icon
+                    v-if="item.active"
+                    name="regular-checkmark-xs"
+                    small
+                    class="is--active"
+                />
+                <sw-icon
+                    v-else
+                    name="regular-times-s"
+                    small
+                    class="is--inactive"
+                />
+            </template>
+
+            <template #delete-confirm-text="{ item }">
+                {{ $t('mucki-fg-family-games.player.confirmDelete', { name: displayName(item) }) }}
+            </template>
+        </sw-entity-listing>
+
+        <sw-empty-state
+            v-else-if="players && !isLoading"
+            class="mucki-fg-player-list__empty"
+            :title="$t('mucki-fg-family-games.player.emptyState')"
+            :absolute="false"
+            icon="regular-users"
+        />
+    </div>
+{% endblock %}

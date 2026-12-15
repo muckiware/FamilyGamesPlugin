@@ -1,0 +1,73 @@
+{
+    "mucki-fg-family-games": {
+        "general": {
+            "mainMenuLabel": "FamilyGames",
+            "description": "Manage players, games and game nights",
+            "save": "Save",
+            "cancel": "Cancel",
+            "back": "Back to list",
+            "saveSuccess": "Saved.",
+            "deleteSuccess": "Deleted.",
+            "loadError": "Data could not be loaded."
+        },
+        "tabs": {
+            "players": "Players",
+            "games": "Games",
+            "sessions": "Game nights"
+        },
+        "sessions": {
+            "placeholderTitle": "Game nights",
+            "placeholderText": "Game night management follows in a later step."
+        },
+        "player": {
+            "createButton": "Add player",
+            "cardTitle": "Player",
+            "imageCardTitle": "Image",
+            "titleNew": "New player",
+            "emptyState": "No players yet.",
+            "columnImage": "Image",
+            "columnDisplayName": "Display name",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "nickname": "Nickname",
+            "birthday": "Birthday",
+            "gender": "Gender",
+            "genderNone": "Not specified",
+            "genders": {
+                "female": "Female",
+                "male": "Male",
+                "diverse": "Diverse"
+            },
+            "active": "Active",
+            "image": "Player image",
+            "confirmDelete": "Do you really want to delete the player \"{name}\"?"
+        },
+        "game": {
+            "createButton": "Add game",
+            "cardTitle": "Game",
+            "titleNew": "New game",
+            "emptyState": "No games yet.",
+            "name": "Name",
+            "description": "Description",
+            "active": "Active",
+            "confirmDelete": "Do you really want to delete the game \"{name}\"?"
+        },
+        "pointsScheme": {
+            "cardTitle": "Points scheme",
+            "help": "Places without an entry get 0 points. An empty scheme is allowed.",
+            "place": "Place",
+            "points": "Points",
+            "addRow": "Add place",
+            "removeRow": "Remove",
+            "empty": "No place defined – every place gets 0 points.",
+            "invalid": "Points must be whole numbers of 0 or more."
+        },
+        "error": {
+            "title": "Error",
+            "deleteRestricted": "Cannot delete – deactivate instead. ({detail})",
+            "invalidPointsScheme": "The points scheme is invalid. ({detail})",
+            "hasResults": "Results already exist. ({detail})",
+            "generic": "The action failed. ({detail})"
+        }
+    }
+}

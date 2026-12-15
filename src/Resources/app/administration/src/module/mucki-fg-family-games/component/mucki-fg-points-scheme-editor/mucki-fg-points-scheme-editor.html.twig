@@ -1,0 +1,72 @@
+{% block mucki_fg_points_scheme_editor %}
+    <div class="mucki-fg-points-scheme-editor">
+        <p class="mucki-fg-points-scheme-editor__help">
+            {{ $t('mucki-fg-family-games.pointsScheme.help') }}
+        </p>
+
+        <p
+            v-if="rows.length === 0"
+            class="mucki-fg-points-scheme-editor__empty"
+        >
+            {{ $t('mucki-fg-family-games.pointsScheme.empty') }}
+        </p>
+
+        <table
+            v-else
+            class="mucki-fg-points-scheme-editor__table"
+        >
+            <thead>
+                <tr>
+                    <th>{{ $t('mucki-fg-family-games.pointsScheme.place') }}</th>
+                    <th>{{ $t('mucki-fg-family-games.pointsScheme.points') }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr
+                    v-for="(row, index) in rows"
+                    :key="index"
+                    class="mucki-fg-points-scheme-editor__row"
+                >
+                    <td class="mucki-fg-points-scheme-editor__place">{{ row.place }}.</td>
+                    <td>
+                        <sw-number-field
+                            number-type="int"
+                            :min="0"
+                            :value="row.points"
+                            :disabled="disabled"
+                            :aria-label="$t('mucki-fg-family-games.pointsScheme.points')"
+                            @update:value="onChangePoints(index, $event)"
+                        />
+                    </td>
+                    <td>
+                        <sw-button
+                            size="small"
+                            class="mucki-fg-points-scheme-editor__remove"
+                            :disabled="disabled"
+                            @click="onRemoveRow(index)"
+                        >
+                            {{ $t('mucki-fg-family-games.pointsScheme.removeRow') }}
+                        </sw-button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p
+            v-if="!isValid"
+            class="mucki-fg-points-scheme-editor__invalid"
+        >
+            {{ $t('mucki-fg-family-games.pointsScheme.invalid') }}
+        </p>
+
+        <sw-button
+            size="small"
+            class="mucki-fg-points-scheme-editor__add"
+            :disabled="disabled"
+            @click="onAddRow"
+        >
+            {{ $t('mucki-fg-family-games.pointsScheme.addRow') }}
+        </sw-button>
+    </div>
+{% endblock %}

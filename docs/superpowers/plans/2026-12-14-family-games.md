@@ -375,9 +375,20 @@ rm -rf "$TMP"
 - Game detail: name, description (textarea), active switch, `mucki-fg-points-scheme-editor` (rows place | points, add/remove). Save disabled while `!isValid`. Server-side `WriteGuardSubscriber` errors shown as notification.
 - Deleting a player/game with restrict violation → show the DAL error as notification (snippet "Cannot delete — deactivate instead").
 
-- [ ] **Step 1:** Write `points-scheme.test.mjs` (`renumber([{place:3,points:5},{place:7,points:2}])` → places 1,2; `addRow([])` → `[{place:1,points:1}]`; `addRow([{place:1,points:7}])` adds `{place:2,points:6}`; `removeRow` of middle row renumbers; `isValid` false for negative/non-integer points). Run `node --test custom/static-plugins/FamilyGamesPlugin/tests/administration/*.test.mjs` → FAIL. Implement helper → PASS.
-- [ ] **Step 2:** Implement module, pages, component, ACL, snippets.
+- [x] **Step 1:** Write `points-scheme.test.mjs` (`renumber([{place:3,points:5},{place:7,points:2}])` → places 1,2; `addRow([])` → `[{place:1,points:1}]`; `addRow([{place:1,points:7}])` adds `{place:2,points:6}`; `removeRow` of middle row renumbers; `isValid` false for negative/non-integer points). Run `node --test custom/static-plugins/FamilyGamesPlugin/tests/administration/*.test.mjs` → FAIL. Implement helper → PASS.
+- [x] **Step 2:** Implement module, pages, component, ACL, snippets.
 - [ ] **Step 3: Verify** `bin/build-administration.sh` succeeds; in the admin (`https://muckidirve.ddev.site/admin`): create a player with image, a game with scheme 7/6/5/4, edit, deactivate; deleting a game used in a session shows the error notification.
+
+**Task 7 implementation and verification notes (manual acceptance still pending):**
+- Implemented the Settings → Plugins module, player/game list and detail pages, immutable points-scheme editor, ACL mappings and German/English snippets. The sessions tab is only a placeholder; no Task 8 implementation was started.
+- Node tests: 26 passing, including pure points/error helpers, actual component-option tests for creator/editor/viewer save/upload controls, immutable editor emissions and date formatting. Helper functionality was developed with RED/GREEN cycles.
+- The independent review found a birthday-list formatting error: the core date filter adds user timezone and time. Fixed the computed wrapper to force UTC and suppress hour/minute; regression tests first reproduced the Berlin time suffix and Los Angeles previous-day error. Follow-up review passed the fix.
+- Parent independently rebuilt administration after the fix, synchronized Mutagen and confirmed generated FamilyGames bundle markers. The build and asset installation succeeded. Existing build output warns about APP_URL/dev mode, old caniuse-lite data and a large FroshTools chunk; these did not fail the production build.
+- Final regression gates: PHP unit 201 tests / 832 assertions; integration 21 / 93; HTTP 6 / 253; concurrency 2 / 18; PHPStan level 6 clean for source and all PHP unit tests; cache build succeeded.
+- Actual authenticated admin QA: module visible under Settings/Plugins; player form requires names and enables Save after they are supplied; game created through the UI with exactly 7/6/5/4 (database read-back), edited/deactivated and verified inactive. Deleting that game after linking it to a narrowly owned temporary session showed the localized deactivate-instead notification with DAL conflict detail and preserved the game.
+- The owned game/session/session-game QA rows were subsequently removed with exact UUID-scoped cleanup; read-back found zero remaining rows. No persisted QA player was created. No temporary users/roles or authentication bypasses were introduced.
+- **Outstanding acceptance:** creating/saving a player with an actual uploaded image, choosing the birthday in the widget, and checking the saved preview/list. The preview automation cannot operate the native file chooser here, and the computer-use daemon is unavailable. The user was asked to select the date and image; that manual step has not been confirmed. Step 3 intentionally remains unchecked. ACL states were tested on the real component options, not by logging in as separate role users.
+- The authenticated preview is open at the player-create form. No git mutations. Reviewed against `/Users/torstenfreyda/.cache/hermes/family-games-task7-20261215-083452/before`.
 
 ---
 

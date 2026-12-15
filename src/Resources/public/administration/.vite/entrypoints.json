@@ -1,0 +1,30 @@
+{
+  "base": "/bundles/familygamesplugin/administration/",
+  "entryPoints": {
+    "family-games-plugin": {
+      "css": [],
+      "dynamic": [
+        "/bundles/familygamesplugin/administration/assets/index-Ch7q29aw.js",
+        "/bundles/familygamesplugin/administration/assets/index-AJ628zO5.js",
+        "/bundles/familygamesplugin/administration/assets/index-EsvwZTUd.js",
+        "/bundles/familygamesplugin/administration/assets/index-DSyT0u3j.js",
+        "/bundles/familygamesplugin/administration/assets/index-CKn04lNB.js",
+        "/bundles/familygamesplugin/administration/assets/index-CCDtIL9H.js"
+      ],
+      "js": [
+        "/bundles/familygamesplugin/administration/assets/family-games-plugin-BOx4ZYhI.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.1.0",
+    7,
+    1,
+    0
+  ],
+  "viteServer": null
+}

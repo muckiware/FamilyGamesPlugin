@@ -1,0 +1,2 @@
+function i(e){return e.map((n,t)=>({...n,place:t+1}))}function a(e){if(e.length===0)return[{place:1,points:1}];const n=e[e.length-1].points,t=Number.isInteger(n)?Math.max(0,n-1):0;return i([...e,{place:e.length+1,points:t}])}function u(e,n){return i(e.filter((t,r)=>r!==n))}function l(e){return Array.isArray(e)?e.every((n,t)=>n!==null&&typeof n=="object"&&n.place===t+1&&Number.isInteger(n.points)&&n.points>=0):!1}export{u as a,a as b,l as i,i as r};
+//# sourceMappingURL=points-scheme-BkHSbKy5.js.map
