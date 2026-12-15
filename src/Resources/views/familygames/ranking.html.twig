@@ -19,8 +19,7 @@
                 <tr class="{{ row.rank in [1, 2, 3] ? 'fg-rank-' ~ row.rank : '' }}">
                     <td><span class="fg-rank">{{ row.rank }}</span></td>
                     <td>
-                        {% if row.mediaUrl %}<img class="fg-avatar" src="{{ row.mediaUrl }}" alt="" loading="lazy">{% endif %}
-                        {{ row.displayName }}
+                        {% include '@FamilyGamesPlugin/familygames/player-name.html.twig' with { player: row } only %}
                     </td>
                     <td class="fg-num">{{ row.points }}</td>
                     <td class="fg-num">{{ row.gamesPlayed }}</td>

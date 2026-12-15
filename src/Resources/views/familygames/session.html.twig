@@ -7,7 +7,7 @@
     <h1>{{ session.title ?: 'Spieleabend' }}</h1>
     <p class="fg-muted">{{ session.startDate|date('d.m.Y') }}</p>
 
-    <h2>Tabelle</h2>
+    <h2>Gesamtstand</h2>
     {% if standings is empty %}
         <div class="fg-card fg-empty">Noch keine Spieler in diesem Spieleabend.</div>
     {% else %}
@@ -19,7 +19,7 @@
             {% for row in standings %}
                 <tr class="{{ row.rank in [1, 2, 3] ? 'fg-rank-' ~ row.rank : '' }}">
                     <td><span class="fg-rank">{{ row.rank }}</span></td>
-                    <td>{{ row.displayName }}</td>
+                    <td>{% include '@FamilyGamesPlugin/familygames/player-name.html.twig' with { player: row } only %}</td>
                     <td class="fg-num">{{ row.points }}</td>
                     <td class="fg-num">{{ row.gamesPlayed }}</td>
                 </tr>
@@ -70,7 +70,7 @@
                                 {% for result in game.results %}
                                     <tr class="{{ result.place in [1, 2, 3] ? 'fg-rank-' ~ result.place : '' }}">
                                         <td><span class="fg-rank">{{ result.place }}</span></td>
-                                        <td>{{ result.displayName }}</td>
+                                        <td>{% include '@FamilyGamesPlugin/familygames/player-name.html.twig' with { player: result } only %}</td>
                                         <td class="fg-num">{{ result.points }}</td>
                                     </tr>
                                 {% endfor %}

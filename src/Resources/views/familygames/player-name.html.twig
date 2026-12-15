@@ -1,0 +1,24 @@
+<span class="fg-person">
+    {% if player.mediaUrl|default(null) %}
+        <img class="fg-avatar" src="{{ player.mediaUrl }}" alt="" width="36" height="36" loading="lazy">
+    {% else %}
+        {% set gender = player.gender|default('neutral') %}
+        {% set variant = gender in ['male', 'female'] ? gender : 'neutral' %}
+        <span class="fg-avatar fg-avatar-placeholder" data-avatar="{{ variant }}" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false" aria-hidden="true">
+                {% if variant == 'female' %}
+                    <path d="M12 29V19C12 3 36 3 36 19v10l-6-3H18z" fill="currentColor"/>
+                    <circle cx="24" cy="19" r="8" fill="var(--fg-card)"/>
+                    <path d="M13 18c1-10 20-12 22 0-5-1-8-4-10-7-2 4-6 6-12 7zM8 46c0-17 32-17 32 0z" fill="currentColor"/>
+                {% elseif variant == 'male' %}
+                    <circle cx="24" cy="18" r="9" fill="currentColor"/>
+                    <path d="M15 14V9l6 1 4-4 8 4 1 7zM7 46c0-20 34-20 34 0z" fill="currentColor"/>
+                {% else %}
+                    <circle cx="24" cy="17" r="8" fill="currentColor"/>
+                    <path d="M9 46c0-19 30-19 30 0z" fill="currentColor"/>
+                {% endif %}
+            </svg>
+        </span>
+    {% endif %}
+    <span class="fg-person-name">{{ player.displayName }}</span>
+</span>

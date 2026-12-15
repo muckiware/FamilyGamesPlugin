@@ -11,7 +11,7 @@ namespace FamilyGamesPlugin\Standings;
 class StandingsRanker
 {
     /**
-     * @param list<array{playerId: string, displayName: string, mediaUrl: ?string, points: int, gamesPlayed: int}> $rows
+     * @param list<array{playerId: string, displayName: string, mediaUrl: ?string, gender?: ?string, points: int, gamesPlayed: int}> $rows
      * @return list<StandingRow>
      */
     public function rank(array $rows): array
@@ -33,7 +33,7 @@ class StandingsRanker
             }
             $standings[] = new StandingRow(
                 $row['playerId'], $row['displayName'], $row['mediaUrl'],
-                $row['points'], $row['gamesPlayed'], $rank,
+                $row['points'], $row['gamesPlayed'], $rank, $row['gender'] ?? null,
             );
             $previousPoints = $row['points'];
         }

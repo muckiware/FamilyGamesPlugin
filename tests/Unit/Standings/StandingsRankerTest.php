@@ -91,11 +91,11 @@ class StandingsRankerTest extends TestCase
             'playerId' => 'player-1', 'displayName' => 'Opa',
             'mediaUrl' => '/media/opa.png', 'points' => 17, 'gamesPlayed' => 4,
         ];
-        $rows = [$this->player('anna', 'Anna', 2), $player];
+        $rows = [$this->player('anna', 'Anna', 2), $player + ['gender' => 'male']];
         $original = $rows;
         $results = (new StandingsRanker())->rank($rows);
 
-        self::assertSame($player + ['rank' => 1], get_object_vars($results[0]));
+        self::assertSame($player + ['rank' => 1, 'gender' => 'male'], get_object_vars($results[0]));
         self::assertNull($results[1]->mediaUrl);
         self::assertSame($original, $rows);
     }

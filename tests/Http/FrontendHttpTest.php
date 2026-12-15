@@ -153,7 +153,7 @@ class FrontendHttpTest extends TestCase
         self::assertStringContainsString('Spieler hinzufügen', $session);
         self::assertStringContainsString('Carl', $session);
         $result = $this->request('GET', $this->resultPath())[2];
-        self::assertStringContainsString('<legend>&lt;script&gt;alert(&quot;fg&quot;)&lt;/script&gt;</legend>', $result);
+        self::assertStringContainsString('<span class="fg-person-name">&lt;script&gt;alert(&quot;fg&quot;)&lt;/script&gt;</span>', $result);
         self::assertStringContainsString(self::LABEL . ' &lt;script&gt;', $result);
         self::assertStringContainsString('name="places[' . $this->ids['anna'] . ']"', $result);
         self::assertStringContainsString('hat nicht mitgespielt', $result);
@@ -237,6 +237,77 @@ class FrontendHttpTest extends TestCase
         $body = $this->request('GET', $this->sessionPath())[2];
         self::assertSame(1, preg_match('~<table class="fg-table fg-game-results">(.*?)</table>~s', $body, $table));
         self::assertSame(2, substr_count($table[1], '<tr class="fg-rank-1">'));
+    }
+
+    public function testPlayerAvatarsFollowMasterDataInAllFrontendNameViews(): void
+    {
+        $this->repository('player')->update([
+            ['id' => $this->ids['anna'], 'gender' => 'female', 'nickname' => 'AnnaAvatar ' . $this->ids['anna']],
+            ['id' => $this->ids['ben'], 'gender' => 'male', 'nickname' => 'BenAvatar ' . $this->ids['ben']],
+        ], $this->context);
+        [$status] = $this->request('POST', $this->resultPath(), [
+            'places' => [$this->ids['anna'] => '1', $this->ids['ben'] => '2'],
+        ], ['Origin: ' . self::BASE_URL]);
+        self::assertSame(303, $status);
+        foreach ([$this->sessionPath(), $this->resultPath(), '/familygames/ranking'] as $path) {
+            [$status, , $body] = $this->request('GET', $path);
+            self::assertSame(200, $status);
+            foreach (['Anna' => 'female', 'Ben' => 'male'] as $name => $gender) {
+                $pattern = '~<span class="fg-person">\s*<span[^>]+data-avatar="' . $gender . '"[^>]*>.*?</svg>\s*</span>\s*<span class="fg-person-name">' . $name . 'Avatar ' . $this->ids[strtolower($name)] . '</span>~s';
+                self::assertMatchesRegularExpression($pattern, $body, $path . ': ' . $name);
+            }
+        }
+        // Missing and diverse genders must not be inferred from names.
+        $this->repository('player')->update([
+            ['id' => $this->ids['anna'], 'gender' => null],
+            ['id' => $this->ids['ben'], 'gender' => 'diverse'],
+        ], $this->context);
+        $body = $this->request('GET', $this->resultPath())[2];
+        self::assertSame(2, substr_count($body, 'data-avatar="neutral"'));
+    }
+
+    public function testUploadedPlayerPhotoIsRenderedInsteadOfPlaceholder(): void
+    {
+        $mediaId = Uuid::randomHex();
+        $container = self::$kernel->getContainer();
+        $mediaRepository = $container->get('media.repository');
+        $mediaRepository->create([['id' => $mediaId]], $this->context);
+        $source = dirname(__DIR__, 2) . '/src/Resources/public/img/concept-b-podium-256.png';
+        $temporary = dirname(__DIR__, 2) . '/var/qa/avatar-' . $mediaId . '.png';
+        try {
+            self::assertTrue(copy($source, $temporary));
+            $container->get(\Shopware\Core\Content\Media\File\FileSaver::class)->persistFileToMedia(
+                new \Shopware\Core\Content\Media\File\MediaFile($temporary, 'image/png', 'png', (int) filesize($temporary)),
+                'fg-avatar-' . $mediaId, $mediaId, $this->context,
+            );
+            $this->repository('player')->update([['id' => $this->ids['anna'], 'mediaId' => $mediaId, 'gender' => 'female']], $this->context);
+            $media = $mediaRepository->search(new \Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria([$mediaId]), $this->context)->first();
+            self::assertInstanceOf(\Shopware\Core\Content\Media\MediaEntity::class, $media);
+            $url = $media->getUrl();
+            self::assertNotEmpty($url);
+            [$status] = $this->request('POST', $this->resultPath(), [
+                'places' => [$this->ids['anna'] => '1', $this->ids['ben'] => '2'],
+            ], ['Origin: ' . self::BASE_URL]);
+            self::assertSame(303, $status);
+            foreach ([$this->sessionPath(), $this->resultPath(), '/familygames/ranking'] as $path) {
+                [$status, , $body] = $this->request('GET', $path);
+                self::assertSame(200, $status);
+                self::assertStringContainsString('class="fg-avatar" src="' . htmlspecialchars($url, ENT_QUOTES) . '"', $body);
+                if ($path !== '/familygames/ranking') {
+                    self::assertStringNotContainsString('data-avatar="female"', $body);
+                }
+            }
+            [$status, , $image] = $this->request('GET', (string) parse_url($url, PHP_URL_PATH));
+            self::assertSame(200, $status);
+            self::assertSame(hash_file('sha256', $source), hash('sha256', $image));
+        } finally {
+            $this->repository('player')->update([['id' => $this->ids['anna'], 'mediaId' => null]], $this->context);
+            $mediaRepository->delete([['id' => $mediaId]], $this->context);
+            self::assertSame(0, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM media WHERE id = :id', ['id' => Uuid::fromHexToBytes($mediaId)]));
+            if (is_file($temporary)) {
+                unlink($temporary);
+            }
+        }
     }
 
     public function testSameOriginResultSaveStoresPointsAndRedirects(): void

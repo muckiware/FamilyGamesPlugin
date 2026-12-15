@@ -136,9 +136,9 @@ class FrontendPageLoader
     {
         $normalized = IdNormalizer::normalize($sessionId) ?? throw FamilyGamesException::notFound();
         $criteria = new Criteria([$normalized]);
-        $criteria->addAssociation('players');
+        $criteria->addAssociation('players.media');
         $criteria->addAssociation('sessionGames.game');
-        $criteria->addAssociation('sessionGames.results.player');
+        $criteria->addAssociation('sessionGames.results.player.media');
         $session = $this->sessionRepository->search($criteria, $context)->first();
         if (!$session instanceof SessionEntity) {
             throw FamilyGamesException::notFound();
@@ -166,7 +166,7 @@ class FrontendPageLoader
         return $games;
     }
 
-    /** @return list<array{place: int, points: int, playerId: string, displayName: string}> */
+    /** @return list<array{place: int, points: int, playerId: string, displayName: string, gender: ?string, mediaUrl: ?string}> */
     protected function gamePlacements(SessionGameEntity $sessionGame): array
     {
         if ($sessionGame->getStatus() !== GameStatus::PLAYED->value) {
@@ -180,6 +180,8 @@ class FrontendPageLoader
                 'points' => $result->getPoints(),
                 'playerId' => $result->getPlayerId(),
                 'displayName' => $player === null ? 'Unbekannter Spieler' : PlayerDisplayName::of($player),
+                'gender' => $player?->getGender(),
+                'mediaUrl' => $player?->getMedia()?->getUrl() ?: null,
             ];
         }
         usort($rows, static fn (array $a, array $b): int =>
@@ -190,12 +192,15 @@ class FrontendPageLoader
         return $rows;
     }
 
-    /** @return list<array{id: string, displayName: string}> participants sorted by display name */
+    /** @return list<array{id: string, displayName: string, gender: ?string, mediaUrl: ?string}> participants sorted by display name */
     protected function participants(SessionEntity $session): array
     {
         $rows = [];
         foreach ($session->getPlayers() ?? [] as $player) {
-            $rows[] = ['id' => $player->getId(), 'displayName' => PlayerDisplayName::of($player)];
+            $rows[] = [
+                'id' => $player->getId(), 'displayName' => PlayerDisplayName::of($player),
+                'gender' => $player->getGender(), 'mediaUrl' => $player->getMedia()?->getUrl() ?: null,
+            ];
         }
         usort($rows, static fn (array $a, array $b): int =>
             PlayerDisplayName::compare($a['displayName'], $b['displayName']) ?: strcmp($a['id'], $b['id']));

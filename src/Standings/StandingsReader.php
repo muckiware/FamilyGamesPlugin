@@ -93,6 +93,7 @@ class StandingsReader
                 'playerId' => $player->getId(),
                 'displayName' => PlayerDisplayName::of($player),
                 'mediaUrl' => $url !== null && $url !== '' ? $url : null,
+                'gender' => $player->getGender(),
                 'points' => (int) $sum['points'],
                 'gamesPlayed' => (int) $sum['games_played'],
             ];

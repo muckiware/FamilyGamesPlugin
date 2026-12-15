@@ -17,5 +17,6 @@ class StandingRow
         public readonly int $points,
         public readonly int $gamesPlayed,
         public readonly int $rank,
+        public readonly ?string $gender = null,
     ) {}
 }

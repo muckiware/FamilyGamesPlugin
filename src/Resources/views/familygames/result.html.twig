@@ -24,7 +24,7 @@
                 {% endif %}
                 {% set fieldId = 'fg-' ~ loop.index %}
                 <fieldset>
-                    <legend>{{ participant.displayName }}</legend>
+                    <legend>{% include '@FamilyGamesPlugin/familygames/player-name.html.twig' with { player: participant } only %}</legend>
                     <div class="fg-choices">
                         {% for place in 1..count %}
                             <div class="fg-choice">
