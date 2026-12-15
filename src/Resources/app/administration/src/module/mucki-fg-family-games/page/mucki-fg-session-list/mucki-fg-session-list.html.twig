@@ -1,0 +1,53 @@
+{% block mucki_fg_session_list %}
+    <div class="mucki-fg-session-list">
+        <sw-entity-listing
+            v-if="sessions && sessions.total > 0"
+            :is-loading="isLoading"
+            :items="sessions"
+            :repository="repository"
+            :columns="columns"
+            :show-selection="false"
+            :show-settings="false"
+            :allow-inline-edit="false"
+            :allow-column-edit="false"
+            :full-page="false"
+            :allow-edit="acl.can('mucki_fg.editor')"
+            :allow-view="acl.can('mucki_fg.viewer')"
+            :allow-delete="acl.can('mucki_fg.deleter')"
+            detail-route="mucki.fg.family.games.session.detail"
+            identifier="mucki-fg-session-list"
+            @delete-item-finish="onDeleteFinish"
+            @delete-item-failed="onDeleteFailed"
+        >
+            <template #column-startDate="{ item }">
+                <router-link :to="{ name: 'mucki.fg.family.games.session.detail', params: { id: item.id } }">
+                    {{ item.startDate ? dateFilter(item.startDate) : '–' }}
+                </router-link>
+            </template>
+
+            <template #column-title="{ item }">
+                {{ item.title || '–' }}
+            </template>
+
+            <template #column-participantCount="{ item }">
+                {{ participantCount(item) }}
+            </template>
+
+            <template #column-gameCount="{ item }">
+                {{ gameCount(item) }}
+            </template>
+
+            <template #delete-confirm-text="{ item }">
+                {{ $t('mucki-fg-family-games.session.confirmDelete', { date: item.startDate ? dateFilter(item.startDate) : '' }) }}
+            </template>
+        </sw-entity-listing>
+
+        <sw-empty-state
+            v-else-if="sessions && !isLoading"
+            class="mucki-fg-session-list__empty"
+            :title="$t('mucki-fg-family-games.session.emptyState')"
+            :absolute="false"
+            icon="regular-calendar"
+        />
+    </div>
+{% endblock %}

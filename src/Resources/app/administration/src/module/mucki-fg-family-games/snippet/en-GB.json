@@ -15,9 +15,42 @@
             "games": "Games",
             "sessions": "Game nights"
         },
-        "sessions": {
-            "placeholderTitle": "Game nights",
-            "placeholderText": "Game night management follows in a later step."
+        "session": {
+            "createButton": "Add game night",
+            "cardTitle": "Game night",
+            "titleNew": "New game night",
+            "emptyState": "No game nights yet.",
+            "startDate": "Date",
+            "title": "Title",
+            "columnParticipants": "Participants",
+            "columnGames": "Games",
+            "participantsCardTitle": "Participants",
+            "participants": "Participants",
+            "participantsPlaceholder": "Select active players …",
+            "participantsHelp": "Only active players can be added; inactive players already taking part are kept. Participants with results cannot be removed.",
+            "gamesCardTitle": "Games",
+            "deleteButton": "Delete",
+            "deleteModalTitle": "Delete game night",
+            "deleteModalText": "Do you really want to delete this game night? This also deletes all games and results of this game night. This cannot be undone.",
+            "confirmDelete": "Do you really want to delete the game night of {date}? This also deletes all games and results of this game night."
+        },
+        "sessionGame": {
+            "empty": "No games assigned yet.",
+            "game": "Game",
+            "statusLabel": "Status",
+            "actions": "Actions",
+            "status": {
+                "planned": "Planned",
+                "running": "Running",
+                "played": "Played"
+            },
+            "moveUp": "Move up",
+            "moveDown": "Move down",
+            "remove": "Remove",
+            "removeBlockedByResults": "This game has results. Correct them in the frontend first.",
+            "addGame": "Add game",
+            "addGamePlaceholder": "Select an active game …",
+            "help": "A game can be added several times. Order and changes are stored with \"Save\". The status is set in the frontend."
         },
         "player": {
             "createButton": "Add player",

@@ -417,5 +417,16 @@ rm -rf "$TMP"
 **Files:**
 - Modify: `README.md` (features, frontend URL `/familygames`, admin location, home-network-only note), `CHANGELOG.md` (`[0.1.0]` entries incl. the "games used in a session cannot be deleted" tightening), `CLAUDE.md` (purpose, structure, services, route scope, test commands), `composer.json` version `v0.1.0` unchanged unless the user decides otherwise.
 
-- [ ] **Step 1:** Update the docs.
-- [ ] **Step 2: Verify** full run: unit tests, node tests, PHPStan, `bin/build-administration.sh`, and the Task 6 curl checks all pass.
+- [x] **Step 1:** Update the docs.
+- [x] **Step 2: Verify** full run: unit tests, node tests, PHPStan, `bin/build-administration.sh`, and the Task 6 curl checks all pass.
+
+**Task 9 implementation and verification notes:**
+- Updated `README.md`, `CHANGELOG.md` and `CLAUDE.md` against the installed source: features, administration entry, public routes, services, data/deletion rules, deployment boundary and executable verification commands.
+- Deliberate metadata deviation: `composer.json` already contains `v1.0.0`, not the plan's `v0.1.0`. It was left unchanged. New functionality stays under `Unreleased`; the historical `0.1.0` heading is preserved, not treated as a new release. No tag or release was created.
+- Corrected the scaffold documentation: `FamilyGamesPlugin.config.active` is not consulted by the Family Games features; uninstall does not drop the game tables or remove uploaded media. The setting is not an access-control mechanism.
+- Full run on the Mac/DDEV: Node **58 tests**, PHP unit **201 tests / 832 assertions**, integration **21 / 93**, HTTP **6 / 253**, concurrency **2 / 18**; all passed. PHPStan level 6 passed for source and unit tests. Administration build, asset synchronization and cache clearing succeeded.
+- Real curl checks with normal local TLS verification returned `/familygames` **200**, `/familygames/ranking` **200**, unauthenticated `/api/mucki-fg-player` **401**. The opted-in HTTP suite also exercised fixture-backed forms, writes, validation and cross-origin rejection and removed its owned fixtures.
+- Existing non-fatal build warnings remain: missing APP_URL for development mode, old caniuse data and a large third-party chunk. Node emits a module-type warning for the installed core TS imports. No unrelated configuration/package changes were made to suppress them.
+- Task 9 does **not** close Task 7/8 manual acceptance gaps. Actual image/birthday save, the final post-fix participant guard notification/restoration, whole-session deletion in the UI and targeted Task 8 UI-fixture cleanup remain pending as documented in the README/developer guide.
+- Task 9 scope: documentation/plan only; no application-code changes or Git commands. Baseline snapshot: `/Users/torstenfreyda/.cache/hermes/family-games-task9-20261215-134121/before`.
+

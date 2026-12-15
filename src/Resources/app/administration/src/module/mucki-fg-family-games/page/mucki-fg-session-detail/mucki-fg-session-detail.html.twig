@@ -1,0 +1,124 @@
+{% block mucki_fg_session_detail %}
+    <sw-page class="mucki-fg-session-detail">
+        {% block mucki_fg_session_detail_smart_bar_header %}
+            <template #smart-bar-header>
+                <h2>{{ isNew ? $t('mucki-fg-family-games.session.titleNew') : ((session && session.title) || $t('mucki-fg-family-games.session.cardTitle')) }}</h2>
+            </template>
+        {% endblock %}
+
+        {% block mucki_fg_session_detail_smart_bar_actions %}
+            <template #smart-bar-actions>
+                <sw-button :router-link="{ name: 'mucki.fg.family.games.index', params: { tab: 'sessions' } }">
+                    {{ $t('mucki-fg-family-games.general.cancel') }}
+                </sw-button>
+
+                <sw-button
+                    v-if="canDelete"
+                    class="mucki-fg-session-detail__delete"
+                    variant="critical"
+                    :is-loading="isDeleting"
+                    :disabled="isSaving || isLoading || isDeleting"
+                    @click="onOpenDeleteModal"
+                >
+                    {{ $t('mucki-fg-family-games.session.deleteButton') }}
+                </sw-button>
+
+                <sw-button-process
+                    class="mucki-fg-session-detail__save"
+                    variant="primary"
+                    :is-loading="isSaving"
+                    :process-success="processSuccess"
+                    :disabled="!canSave"
+                    @process-finish="onSaveFinish"
+                    @click="onSave"
+                >
+                    {{ $t('mucki-fg-family-games.general.save') }}
+                </sw-button-process>
+            </template>
+        {% endblock %}
+
+        <template #content>
+            <sw-card-view>
+                <sw-card
+                    position-identifier="mucki-fg-session-detail-base"
+                    :title="$t('mucki-fg-family-games.session.cardTitle')"
+                    :is-loading="isLoading"
+                >
+                    <sw-container
+                        v-if="session"
+                        columns="1fr 2fr"
+                        gap="0px 30px"
+                    >
+                        <sw-datepicker
+                            v-model:value="session.startDate"
+                            class="mucki-fg-session-detail__start-date"
+                            date-type="date"
+                            :label="$t('mucki-fg-family-games.session.startDate')"
+                            :disabled="!canEdit"
+                            required
+                        />
+                        <sw-text-field
+                            v-model:value="session.title"
+                            class="mucki-fg-session-detail__title"
+                            :label="$t('mucki-fg-family-games.session.title')"
+                            :disabled="!canEdit"
+                            maxlength="255"
+                        />
+                    </sw-container>
+                </sw-card>
+
+                <sw-card
+                    position-identifier="mucki-fg-session-detail-participants"
+                    :title="$t('mucki-fg-family-games.session.participantsCardTitle')"
+                    :is-loading="isLoading"
+                >
+                    <template v-if="session">
+                        <sw-entity-multi-select
+                            class="mucki-fg-session-detail__participants"
+                            entity-name="mucki_fg_player"
+                            :entity-collection="session.players"
+                            :criteria="playerCriteria"
+                            :label-property="['firstName', 'lastName']"
+                            :label="$t('mucki-fg-family-games.session.participants')"
+                            :placeholder="$t('mucki-fg-family-games.session.participantsPlaceholder')"
+                            :disabled="!canEditParticipants"
+                            :selection-disabling-method="isParticipantLocked"
+                            @update:entity-collection="onChangePlayers"
+                        />
+                        <p class="mucki-fg-session-detail__participants-help">
+                            {{ $t('mucki-fg-family-games.session.participantsHelp') }}
+                        </p>
+                    </template>
+                </sw-card>
+
+                <sw-card
+                    position-identifier="mucki-fg-session-detail-games"
+                    :title="$t('mucki-fg-family-games.session.gamesCardTitle')"
+                    :is-loading="isLoading"
+                >
+                    <mucki-fg-session-games
+                        v-if="session"
+                        :session-games="sessionGames"
+                        :can-add="canAddGames"
+                        :can-reorder="canEdit"
+                        :is-removable="canRemoveGame"
+                        @add-game="onAddGame"
+                        @move="onMoveGame"
+                        @remove="onRemoveGame"
+                    />
+                </sw-card>
+            </sw-card-view>
+
+            <sw-confirm-modal
+                v-if="showDeleteModal"
+                class="mucki-fg-session-detail__delete-modal"
+                type="delete"
+                :title="$t('mucki-fg-family-games.session.deleteModalTitle')"
+                :text="$t('mucki-fg-family-games.session.deleteModalText')"
+                @confirm="onConfirmDelete"
+                @cancel="onCloseDeleteModal"
+                @close="onCloseDeleteModal"
+            />
+        </template>
+    </sw-page>
+{% endblock %}

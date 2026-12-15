@@ -1,0 +1,98 @@
+{% block mucki_fg_session_games %}
+    <div class="mucki-fg-session-games">
+        <p
+            v-if="sessionGames.length === 0"
+            class="mucki-fg-session-games__empty"
+        >
+            {{ $t('mucki-fg-family-games.sessionGame.empty') }}
+        </p>
+
+        <table
+            v-else
+            class="mucki-fg-session-games__table"
+            style="width: 100%; border-collapse: collapse;"
+        >
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 8px;">#</th>
+                    <th style="text-align: left; padding: 8px;">{{ $t('mucki-fg-family-games.sessionGame.game') }}</th>
+                    <th style="text-align: left; padding: 8px;">{{ $t('mucki-fg-family-games.sessionGame.statusLabel') }}</th>
+                    <th style="text-align: right; padding: 8px;">{{ $t('mucki-fg-family-games.sessionGame.actions') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr
+                    v-for="(sessionGame, index) in sessionGames"
+                    :key="sessionGame.id"
+                    class="mucki-fg-session-games__row"
+                >
+                    <td style="padding: 8px;">{{ index + 1 }}</td>
+                    <td style="padding: 8px;">{{ sessionGame.game ? sessionGame.game.name : '–' }}</td>
+                    <td style="padding: 8px;">
+                        <sw-label
+                            class="mucki-fg-session-games__status"
+                            appearance="pill"
+                            size="small"
+                        >
+                            {{ statusLabel(sessionGame.status) }}
+                        </sw-label>
+                    </td>
+                    <td style="padding: 8px; text-align: right; white-space: nowrap;">
+                        <sw-button
+                            class="mucki-fg-session-games__up"
+                            size="small"
+                            square
+                            :disabled="!canReorder || index === 0"
+                            :title="$t('mucki-fg-family-games.sessionGame.moveUp')"
+                            @click="onMove(index, -1)"
+                        >
+                            <sw-icon name="regular-chevron-up-xs" small />
+                        </sw-button>
+                        <sw-button
+                            class="mucki-fg-session-games__down"
+                            size="small"
+                            square
+                            :disabled="!canReorder || index === sessionGames.length - 1"
+                            :title="$t('mucki-fg-family-games.sessionGame.moveDown')"
+                            @click="onMove(index, 1)"
+                        >
+                            <sw-icon name="regular-chevron-down-xs" small />
+                        </sw-button>
+                        <span
+                            v-tooltip="{ message: removeHint(sessionGame), disabled: !removeHint(sessionGame) }"
+                            style="display: inline-block;"
+                        >
+                            <sw-button
+                                class="mucki-fg-session-games__remove"
+                                size="small"
+                                variant="critical"
+                                :disabled="isRemoveDisabled(sessionGame)"
+                                @click="onRemove(index)"
+                            >
+                                {{ $t('mucki-fg-family-games.sessionGame.remove') }}
+                            </sw-button>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        {# No v-model: the bound value stays null, so the field is empty again after each choice and the
+           same game can be added repeatedly (sw-entity-single-select only shows a selection via its value). #}
+        <sw-entity-single-select
+            v-if="canAdd"
+            class="mucki-fg-session-games__add"
+            entity="mucki_fg_game"
+            label-property="name"
+            :value="selectedGameId"
+            :criteria="gameCriteria"
+            :label="$t('mucki-fg-family-games.sessionGame.addGame')"
+            :placeholder="$t('mucki-fg-family-games.sessionGame.addGamePlaceholder')"
+            @update:value="onSelectGame"
+        />
+
+        <p class="mucki-fg-session-games__help">
+            {{ $t('mucki-fg-family-games.sessionGame.help') }}
+        </p>
+    </div>
+{% endblock %}

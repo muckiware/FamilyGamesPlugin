@@ -9,7 +9,6 @@
         {% block mucki_fg_index_smart_bar_actions %}
             <template #smart-bar-actions>
                 <sw-button
-                    v-if="createRoute"
                     variant="primary"
                     class="mucki-fg-index__create-button"
                     :disabled="!acl.can('mucki_fg.creator')"
@@ -46,14 +45,7 @@
 
                     <mucki-fg-game-list v-else-if="tab === 'games'" />
 
-                    <sw-card
-                        v-else
-                        class="mucki-fg-index__sessions-placeholder"
-                        position-identifier="mucki-fg-sessions-placeholder"
-                        :title="$t('mucki-fg-family-games.sessions.placeholderTitle')"
-                    >
-                        <p>{{ $t('mucki-fg-family-games.sessions.placeholderText') }}</p>
-                    </sw-card>
+                    <mucki-fg-session-list v-else />
                 </sw-card-view>
             {% endblock %}
         </template>

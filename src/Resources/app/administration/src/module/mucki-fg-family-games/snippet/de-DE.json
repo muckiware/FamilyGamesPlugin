@@ -15,9 +15,42 @@
             "games": "Spiele",
             "sessions": "Spieleabende"
         },
-        "sessions": {
-            "placeholderTitle": "Spieleabende",
-            "placeholderText": "Die Verwaltung der Spieleabende folgt in einem späteren Ausbauschritt."
+        "session": {
+            "createButton": "Spieleabend anlegen",
+            "cardTitle": "Spieleabend",
+            "titleNew": "Neuer Spieleabend",
+            "emptyState": "Noch keine Spieleabende angelegt.",
+            "startDate": "Datum",
+            "title": "Titel",
+            "columnParticipants": "Teilnehmer",
+            "columnGames": "Spiele",
+            "participantsCardTitle": "Teilnehmer",
+            "participants": "Teilnehmer",
+            "participantsPlaceholder": "Aktive Spieler auswählen …",
+            "participantsHelp": "Es können nur aktive Spieler hinzugefügt werden; bereits eingetragene inaktive Spieler bleiben erhalten. Teilnehmer mit Ergebnissen können nicht entfernt werden.",
+            "gamesCardTitle": "Spiele",
+            "deleteButton": "Löschen",
+            "deleteModalTitle": "Spieleabend löschen",
+            "deleteModalText": "Soll dieser Spieleabend wirklich gelöscht werden? Dabei werden auch alle Spiele und Ergebnisse dieses Spieleabends gelöscht. Das kann nicht rückgängig gemacht werden.",
+            "confirmDelete": "Soll der Spieleabend vom {date} wirklich gelöscht werden? Dabei werden auch alle Spiele und Ergebnisse dieses Spieleabends gelöscht."
+        },
+        "sessionGame": {
+            "empty": "Noch keine Spiele zugeordnet.",
+            "game": "Spiel",
+            "statusLabel": "Status",
+            "actions": "Aktionen",
+            "status": {
+                "planned": "Geplant",
+                "running": "Läuft",
+                "played": "Gespielt"
+            },
+            "moveUp": "Nach oben",
+            "moveDown": "Nach unten",
+            "remove": "Entfernen",
+            "removeBlockedByResults": "Für dieses Spiel gibt es Ergebnisse. Bitte zuerst im Frontend korrigieren.",
+            "addGame": "Spiel hinzufügen",
+            "addGamePlaceholder": "Aktives Spiel auswählen …",
+            "help": "Ein Spiel kann mehrfach hinzugefügt werden. Reihenfolge und Änderungen werden mit „Speichern“ übernommen. Der Status wird im Frontend gesetzt."
         },
         "player": {
             "createButton": "Spieler anlegen",

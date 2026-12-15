@@ -4,15 +4,18 @@
     "family-games-plugin": {
       "css": [],
       "dynamic": [
-        "/bundles/familygamesplugin/administration/assets/index-Ch7q29aw.js",
+        "/bundles/familygamesplugin/administration/assets/index-BXud1H-p.js",
         "/bundles/familygamesplugin/administration/assets/index-AJ628zO5.js",
         "/bundles/familygamesplugin/administration/assets/index-EsvwZTUd.js",
         "/bundles/familygamesplugin/administration/assets/index-DSyT0u3j.js",
         "/bundles/familygamesplugin/administration/assets/index-CKn04lNB.js",
-        "/bundles/familygamesplugin/administration/assets/index-CCDtIL9H.js"
+        "/bundles/familygamesplugin/administration/assets/index-CCDtIL9H.js",
+        "/bundles/familygamesplugin/administration/assets/index-CQ8lf7K2.js",
+        "/bundles/familygamesplugin/administration/assets/index-DKDQj8S_.js",
+        "/bundles/familygamesplugin/administration/assets/index-BUpuXsKq.js"
       ],
       "js": [
-        "/bundles/familygamesplugin/administration/assets/family-games-plugin-BOx4ZYhI.js"
+        "/bundles/familygamesplugin/administration/assets/family-games-plugin-DF6E9vD0.js"
       ],
       "legacy": false,
       "preload": []

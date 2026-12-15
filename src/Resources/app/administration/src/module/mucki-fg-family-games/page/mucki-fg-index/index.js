@@ -29,21 +29,17 @@ export default {
             return TABS;
         },
 
-        createRoute() {
-            if (this.tab === 'players') {
-                return { name: 'mucki.fg.family.games.player.create' };
-            }
-            if (this.tab === 'games') {
-                return { name: 'mucki.fg.family.games.game.create' };
-            }
+        // Tab name → entity key of the create route and snippet (`players` → `player`, …).
+        createEntity() {
+            return { players: 'player', games: 'game', sessions: 'session' }[this.tab];
+        },
 
-            return null;
+        createRoute() {
+            return { name: `mucki.fg.family.games.${this.createEntity}.create` };
         },
 
         createLabel() {
-            return this.tab === 'games'
-                ? this.$t('mucki-fg-family-games.game.createButton')
-                : this.$t('mucki-fg-family-games.player.createButton');
+            return this.$t(`mucki-fg-family-games.${this.createEntity}.createButton`);
         },
     },
 };

@@ -1,5 +1,5 @@
 /**
- * FamilyGames admin module (Settings > Plugins): players, games and (Task 8) sessions.
+ * FamilyGames admin module (Settings > Plugins): players, games and sessions (game nights).
  */
 import './acl';
 
@@ -12,6 +12,9 @@ Shopware.Component.register('mucki-fg-player-detail', () => import('./page/mucki
 Shopware.Component.register('mucki-fg-game-list', () => import('./page/mucki-fg-game-list'));
 Shopware.Component.register('mucki-fg-game-detail', () => import('./page/mucki-fg-game-detail'));
 Shopware.Component.register('mucki-fg-points-scheme-editor', () => import('./component/mucki-fg-points-scheme-editor'));
+Shopware.Component.register('mucki-fg-session-list', () => import('./page/mucki-fg-session-list'));
+Shopware.Component.register('mucki-fg-session-detail', () => import('./page/mucki-fg-session-detail'));
+Shopware.Component.register('mucki-fg-session-games', () => import('./component/mucki-fg-session-games'));
 
 Shopware.Module.register('mucki-fg-family-games', {
     type: 'plugin',
@@ -62,6 +65,22 @@ Shopware.Module.register('mucki-fg-family-games', {
         'game.detail': {
             component: 'mucki-fg-game-detail',
             path: 'game/:id',
+            meta: {
+                parentPath: 'mucki.fg.family.games.index',
+                privilege: 'mucki_fg.viewer',
+            },
+        },
+        'session.create': {
+            component: 'mucki-fg-session-detail',
+            path: 'session/create',
+            meta: {
+                parentPath: 'mucki.fg.family.games.index',
+                privilege: 'mucki_fg.creator',
+            },
+        },
+        'session.detail': {
+            component: 'mucki-fg-session-detail',
+            path: 'session/:id',
             meta: {
                 parentPath: 'mucki.fg.family.games.index',
                 privilege: 'mucki_fg.viewer',
