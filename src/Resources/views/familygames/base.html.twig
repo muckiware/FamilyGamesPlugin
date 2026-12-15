@@ -10,12 +10,13 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset(fgImg ~ 'favicon-32.png', 'asset') }}">
     <link rel="apple-touch-icon" href="{{ asset(fgImg ~ 'apple-touch-icon-180.png', 'asset') }}">
     <meta name="apple-mobile-web-app-title" content="Family Games">
-    <meta name="theme-color" content="#3F58DE">
+    <meta name="theme-color" content="#305880">
     <style>
         :root {
-            --fg-brand-1: #3F58DE; --fg-brand-2: #4B33B8; --fg-text: #1E2447;
-            --fg-accent: #FF5D5D; --fg-highlight: #FFB627;
-            --fg-bg: #F5F6FC; --fg-card: #FFFFFF; --fg-muted: #5B6185; --fg-line: #DDE0F0;
+            --fg-brand-1: #305880; --fg-brand-2: #244361; --fg-text: #1D3348;
+            --fg-accent: #B84646; --fg-highlight: #80D8F8;
+            --fg-bg: #F3F7FA; --fg-card: #FFFFFF; --fg-muted: #526B80; --fg-line: #D5E2EC;
+            --fg-soft: #E5EFF6; --fg-focus: #305880;
             --fg-gradient: linear-gradient(135deg, var(--fg-brand-1), var(--fg-brand-2));
         }
         *, *::before, *::after { box-sizing: border-box; }
@@ -25,9 +26,10 @@
         a { color: var(--fg-brand-2); }
         .fg-header { background: var(--fg-card); border-bottom: 1px solid var(--fg-line); }
         .fg-header-inner, .fg-main { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-        .fg-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px; }
-        .fg-logo { display: inline-flex; align-items: center; min-height: 48px; }
-        .fg-logo img { height: 48px; width: auto; max-width: 70vw; display: block; }
+        .fg-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 112px; padding-top: 8px; padding-bottom: 8px; }
+        .fg-logo { display: inline-flex; align-items: center; gap: 14px; flex-shrink: 0; text-decoration: none; }
+        .fg-wordmark { display: flex; flex-direction: column; color: var(--fg-brand-1); font-family: "Comic Sans MS", "Comic Sans", cursive; font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+        .fg-logo img { height: 96px; width: 96px; object-fit: contain; display: block; border-radius: 12px; }
         .fg-nav { display: flex; gap: 8px; flex-wrap: wrap; }
         .fg-main { padding-top: 20px; padding-bottom: 40px; }
         h1 { font-size: 1.6rem; margin: 0 0 4px; }
@@ -42,11 +44,11 @@
                color: var(--fg-brand-2); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
         .fg-btn-primary { background: var(--fg-gradient); color: #fff; border-color: transparent; }
         .fg-btn:focus-visible, .fg-link-btn:focus-visible, .fg-choice input:focus-visible + label, select:focus-visible {
-               outline: 3px solid var(--fg-highlight); outline-offset: 2px; }
+               outline: 3px solid var(--fg-focus); outline-offset: 2px; }
         .fg-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
         .fg-status-running { background: var(--fg-accent); color: #fff; }
-        .fg-status-played { background: #E3E7FB; color: var(--fg-brand-2); }
-        .fg-status-planned { background: #EEF0F6; color: var(--fg-muted); }
+        .fg-status-played { background: var(--fg-soft); color: var(--fg-brand-2); }
+        .fg-status-planned { background: var(--fg-soft); color: var(--fg-muted); }
         .fg-alert { border-left: 6px solid var(--fg-accent); background: #FFF0F0; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
         .fg-empty { text-align: center; color: var(--fg-muted); padding: 28px 16px; }
         table.fg-table { width: 100%; border-collapse: collapse; background: var(--fg-card); border-radius: 14px; overflow: hidden; }
@@ -54,7 +56,7 @@
         .fg-table th { font-size: .85rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .03em; }
         .fg-table .fg-num { text-align: right; white-space: nowrap; }
         .fg-table tr.fg-rank-1 td { background: color-mix(in srgb, var(--fg-highlight) 30%, #fff); font-weight: 700; }
-        .fg-rank { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #EEF0F6; font-weight: 700; }
+        .fg-rank { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fg-soft); font-weight: 700; }
         .fg-rank-1 .fg-rank { background: var(--fg-highlight); color: var(--fg-text); }
         .fg-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; }
         .fg-banner { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; }
@@ -79,7 +81,8 @@
 <header class="fg-header">
     <div class="fg-header-inner">
         <a class="fg-logo" href="{{ path('familygames.index') }}">
-            <img src="{{ asset(fgImg ~ 'logo-wide.svg', 'asset') }}" alt="Family Games" height="48">
+            <img src="{{ asset(fgImg ~ 'concept-b-podium-256.png', 'asset') }}" alt="" width="96" height="96">
+            <span class="fg-wordmark"><span>Family</span><span>Games</span></span>
         </a>
         <nav class="fg-nav" aria-label="Hauptnavigation">
             <a class="fg-link-btn" href="{{ path('familygames.index') }}">Spieleabende</a>

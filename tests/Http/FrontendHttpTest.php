@@ -29,7 +29,8 @@ class FrontendHttpTest extends TestCase
     protected const BASE_URL = 'https://muckidirve.ddev.site';
     protected const XSS = '<script>alert("fg")</script>';
     protected const ASSETS = [
-        'logo-wide.svg' => 'image/svg+xml', 'favicon.svg' => 'image/svg+xml', 'favicon-32.png' => 'image/png',
+        'logo-wide.svg' => 'image/svg+xml', 'concept-b-podium-256.png' => 'image/png',
+        'favicon.svg' => 'image/svg+xml', 'favicon-32.png' => 'image/png',
         'apple-touch-icon-180.png' => 'image/png', 'podium-banner.png' => 'image/png',
     ];
 
@@ -139,7 +140,11 @@ class FrontendHttpTest extends TestCase
             self::assertStringContainsString('/bundles/familygamesplugin/img/favicon-32.png', $body);
             self::assertStringContainsString('rel="apple-touch-icon"', $body);
             self::assertStringContainsString('<meta name="apple-mobile-web-app-title" content="Family Games">', $body);
-            self::assertStringContainsString('/bundles/familygamesplugin/img/logo-wide.svg', $body);
+            self::assertStringContainsString('/bundles/familygamesplugin/img/concept-b-podium-256.png', $body);
+            self::assertStringNotContainsString('/bundles/familygamesplugin/img/logo-wide.svg', $body);
+            self::assertStringContainsString('--fg-brand-1: #305880', $body);
+            self::assertStringContainsString('<span class="fg-wordmark"><span>Family</span><span>Games</span></span>', $body);
+            self::assertStringContainsString('<meta name="theme-color" content="#305880">', $body);
         }
         self::assertStringContainsString('/bundles/familygamesplugin/img/podium-banner.png', $this->request('GET', '/familygames/ranking')[2]);
 
