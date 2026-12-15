@@ -55,9 +55,12 @@
         .fg-table th, .fg-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--fg-line); }
         .fg-table th { font-size: .85rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .03em; }
         .fg-table .fg-num { text-align: right; white-space: nowrap; }
-        .fg-table tr.fg-rank-1 td { background: color-mix(in srgb, var(--fg-highlight) 30%, #fff); font-weight: 700; }
+        .fg-rank-1 { --fg-medal: #D4AF37; --fg-podium-bg: #FBF3D9; }
+        .fg-rank-2 { --fg-medal: #C0C0C0; --fg-podium-bg: #F0F2F4; }
+        .fg-rank-3 { --fg-medal: #CD7F32; --fg-podium-bg: #F8EBDD; }
+        .fg-table tr:is(.fg-rank-1, .fg-rank-2, .fg-rank-3) td { background: var(--fg-podium-bg); font-weight: 700; }
         .fg-rank { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fg-soft); font-weight: 700; }
-        .fg-rank-1 .fg-rank { background: var(--fg-highlight); color: var(--fg-text); }
+        :is(.fg-rank-1, .fg-rank-2, .fg-rank-3) .fg-rank { background: var(--fg-medal); color: #172635; }
         .fg-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 8px; }
         .fg-banner { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; }
         fieldset { border: 1px solid var(--fg-line); border-radius: 14px; background: var(--fg-card); margin: 0 0 12px; padding: 12px 16px 16px; min-width: 0; }

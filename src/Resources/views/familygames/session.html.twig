@@ -17,7 +17,7 @@
             </thead>
             <tbody>
             {% for row in standings %}
-                <tr class="{{ row.rank == 1 and row.points > 0 ? 'fg-rank-1' : '' }}">
+                <tr class="{{ row.rank in [1, 2, 3] ? 'fg-rank-' ~ row.rank : '' }}">
                     <td><span class="fg-rank">{{ row.rank }}</span></td>
                     <td>{{ row.displayName }}</td>
                     <td class="fg-num">{{ row.points }}</td>
