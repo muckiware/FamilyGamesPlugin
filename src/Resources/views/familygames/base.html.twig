@@ -74,6 +74,19 @@
         .fg-choice-none label { font-weight: 600; font-size: .95rem; }
         .fg-form-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         select { min-height: 44px; padding: 8px 12px; border: 2px solid var(--fg-line); border-radius: 10px; font: inherit; background: #fff; color: var(--fg-text); max-width: 100%; }
+        .fg-game-results { margin-top: 16px; table-layout: fixed; }
+        .fg-game-results caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
+        .fg-game-results th:first-child { width: 72px; }
+        .fg-game-results th:last-child { width: 84px; }
+        .fg-game-results td:nth-child(2) { overflow-wrap: anywhere; }
+        .fg-game-info { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--fg-line); overflow-wrap: anywhere; }
+        .fg-game-description { margin: 0 0 12px; white-space: pre-wrap; }
+        .fg-points-scheme { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 8px 0; }
+        .fg-points-scheme li { padding: 6px 10px; background: var(--fg-soft); border-radius: 8px; }
+        .fg-game-scoring > summary { cursor: pointer; color: var(--fg-brand-2); font-weight: 700; min-height: 44px; padding: 10px 0; }
+        .fg-game-scoring > summary:focus-visible { outline: 3px solid var(--fg-focus); outline-offset: 2px; border-radius: 4px; }
+        .fg-game-scoring[open] .fg-scoring-show, .fg-game-scoring:not([open]) .fg-scoring-hide { display: none; }
+        .fg-game-scoring > p { margin: 8px 0 0; font-size: .9rem; }
         .fg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
         .fg-sticky-save { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--fg-bg) 30%); }
         .fg-sticky-save .fg-btn { width: 100%; font-size: 1.1rem; min-height: 52px; }

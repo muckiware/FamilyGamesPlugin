@@ -5,6 +5,7 @@
 {% block content %}
     <p><a href="{{ path('familygames.session', { sessionId: session.id }) }}">← {{ session.title ?: 'Spieleabend' }}</a></p>
     <h1>{{ game.status == 'played' ? 'Korrigieren' : 'Ergebnis eintragen' }}: {{ game.name }}</h1>
+    {% include '@FamilyGamesPlugin/familygames/game-info.html.twig' with { game: game } only %}
     <p class="fg-muted">Platz je Spieler wählen. Gleiche Plätze sind erlaubt; „–“ heißt: hat nicht mitgespielt.</p>
 
     {% if participants is empty %}

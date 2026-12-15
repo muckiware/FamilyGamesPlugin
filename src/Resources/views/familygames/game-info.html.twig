@@ -1,0 +1,18 @@
+<div class="fg-game-info">
+    {% if game.description|default('')|trim is not empty %}
+        <p class="fg-game-description">{{ game.description }}</p>
+    {% endif %}
+    <details class="fg-game-scoring"{% if game.status|default('planned') != 'played' %} open{% endif %}>
+        <summary>Punkteschema <span class="fg-scoring-show">anzeigen</span><span class="fg-scoring-hide">ausblenden</span></summary>
+        {% if game.pointsScheme|default([]) is empty %}
+            <p class="fg-muted">Alle Plätze erhalten 0 Punkte.</p>
+        {% else %}
+            <ul class="fg-points-scheme" aria-label="Punkte je Platz">
+                {% for row in game.pointsScheme %}
+                    <li>{{ row.place }}. Platz: <strong>{{ row.points }} {{ row.points == 1 ? 'Punkt' : 'Punkte' }}</strong></li>
+                {% endfor %}
+            </ul>
+            <p class="fg-muted">Weitere Plätze: 0 Punkte.</p>
+        {% endif %}
+    </details>
+</div>

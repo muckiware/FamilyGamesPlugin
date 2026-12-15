@@ -166,6 +166,79 @@ class FrontendHttpTest extends TestCase
         self::assertSame(401, $this->request('GET', '/api/_info/version')[0]);
     }
 
+    public function testGameDescriptionAndPointsAreVisibleOnSessionAndResultPages(): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE mucki_fg_game SET description = :description WHERE id = :id',
+            ['description' => "Beschreibung <script>alert(1)</script>\nZweite Zeile", 'id' => Uuid::fromHexToBytes($this->ids['game'])],
+        );
+        foreach ([$this->sessionPath(), $this->resultPath()] as $path) {
+            [$status, , $body] = $this->request('GET', $path);
+            self::assertSame(200, $status);
+            self::assertStringContainsString('Beschreibung &lt;script&gt;alert(1)&lt;/script&gt;', $body);
+            self::assertStringContainsString('Zweite Zeile', $body);
+            self::assertStringNotContainsString('<script>', $body);
+            self::assertStringContainsString('1. Platz: <strong>7 Punkte</strong>', $body);
+            self::assertStringContainsString('2. Platz: <strong>6 Punkte</strong>', $body);
+            self::assertStringContainsString('Weitere Plätze: 0 Punkte.', $body);
+        }
+    }
+
+    public function testGameInfoHandlesEmptySchemesAndSingularZeroPoints(): void
+    {
+        $this->repository('game')->update([['id' => $this->ids['game'], 'description' => null, 'pointsScheme' => []]], $this->context);
+        foreach ([$this->sessionPath(), $this->resultPath()] as $path) {
+            [$status, , $body] = $this->request('GET', $path);
+            self::assertSame(200, $status);
+            self::assertStringContainsString('Alle Plätze erhalten 0 Punkte.', $body);
+            self::assertStringNotContainsString('<p class="fg-game-description">', $body);
+            self::assertStringNotContainsString('<ul class="fg-points-scheme"', $body);
+        }
+        $this->repository('game')->update([['id' => $this->ids['game'], 'pointsScheme' => [
+            ['place' => 1, 'points' => 1], ['place' => 2, 'points' => 0],
+        ]]], $this->context);
+        foreach ([$this->sessionPath(), $this->resultPath()] as $path) {
+            [$status, , $body] = $this->request('GET', $path);
+            self::assertSame(200, $status);
+            self::assertStringContainsString('1. Platz: <strong>1 Punkt</strong>', $body);
+            self::assertStringContainsString('2. Platz: <strong>0 Punkte</strong>', $body);
+        }
+    }
+
+    public function testPlayedGamesShowTheirOwnPlacementsAndStoredPoints(): void
+    {
+        self::assertStringNotContainsString('<table class="fg-table fg-game-results">', $this->request('GET', $this->sessionPath())[2]);
+        [$status] = $this->request('POST', $this->resultPath(), [
+            'places' => [$this->ids['anna'] => '2', $this->ids['ben'] => '1'],
+        ], ['Origin: ' . self::BASE_URL]);
+        self::assertSame(303, $status);
+        // Current rules may change, but this table must show the saved snapshot (7/6), not 99/98.
+        $this->repository('game')->update([['id' => $this->ids['game'], 'pointsScheme' => [
+            ['place' => 1, 'points' => 99], ['place' => 2, 'points' => 98],
+        ]]], $this->context);
+        [$status, , $body] = $this->request('GET', $this->sessionPath());
+        self::assertSame(200, $status);
+        self::assertSame(1, preg_match('~<table class="fg-table fg-game-results">(.*?)</table>~s', $body, $table));
+        self::assertStringContainsString('Platzierung', $table[1]);
+        self::assertSame(2, preg_match_all('~<tr class="fg-rank-[12]">(.*?)</tr>~s', $table[1], $rows));
+        self::assertStringContainsString('fg-rank">1</span>', $rows[1][0]);
+        self::assertStringContainsString('&lt;script&gt;alert(&quot;fg&quot;)&lt;/script&gt;', $rows[1][0]);
+        self::assertStringContainsString('>7</td>', $rows[1][0]);
+        self::assertStringContainsString('fg-rank">2</span>', $rows[1][1]);
+        self::assertStringContainsString('Anna', $rows[1][1]);
+        self::assertStringContainsString('>6</td>', $rows[1][1]);
+        self::assertStringNotContainsString('Carl', $table[1]);
+        self::assertStringNotContainsString('<script>', $table[1]);
+        // Equal placements must both remain rank 1, not be renumbered by row order.
+        [$status] = $this->request('POST', $this->resultPath(), [
+            'places' => [$this->ids['anna'] => '1', $this->ids['ben'] => '1'],
+        ], ['Origin: ' . self::BASE_URL]);
+        self::assertSame(303, $status);
+        $body = $this->request('GET', $this->sessionPath())[2];
+        self::assertSame(1, preg_match('~<table class="fg-table fg-game-results">(.*?)</table>~s', $body, $table));
+        self::assertSame(2, substr_count($table[1], '<tr class="fg-rank-1">'));
+    }
+
     public function testSameOriginResultSaveStoresPointsAndRedirects(): void
     {
         [$status, $headers] = $this->request('POST', $this->resultPath(), [

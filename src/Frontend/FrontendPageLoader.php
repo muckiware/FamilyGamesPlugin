@@ -80,8 +80,11 @@ class FrontendPageLoader
             $games[] = [
                 'id' => $sessionGame->getId(),
                 'name' => $sessionGame->getGame()?->getName() ?? '',
+                'description' => $sessionGame->getGame()?->getDescription(),
+                'pointsScheme' => $sessionGame->getGame()?->getPointsScheme() ?? [],
                 'status' => $sessionGame->getStatus(),
                 'position' => $sessionGame->getPosition(),
+                'results' => $this->gamePlacements($sessionGame),
             ];
         }
         $selectable = [];
@@ -120,6 +123,8 @@ class FrontendPageLoader
             'game' => [
                 'id' => $sessionGame->getId(),
                 'name' => $sessionGame->getGame()?->getName() ?? '',
+                'description' => $sessionGame->getGame()?->getDescription(),
+                'pointsScheme' => $sessionGame->getGame()?->getPointsScheme() ?? [],
                 'status' => $sessionGame->getStatus(),
             ],
             'participants' => $this->participants($session),
@@ -133,6 +138,7 @@ class FrontendPageLoader
         $criteria = new Criteria([$normalized]);
         $criteria->addAssociation('players');
         $criteria->addAssociation('sessionGames.game');
+        $criteria->addAssociation('sessionGames.results.player');
         $session = $this->sessionRepository->search($criteria, $context)->first();
         if (!$session instanceof SessionEntity) {
             throw FamilyGamesException::notFound();
@@ -158,6 +164,30 @@ class FrontendPageLoader
             $a->getPosition() <=> $b->getPosition() ?: strcmp($a->getId(), $b->getId()));
 
         return $games;
+    }
+
+    /** @return list<array{place: int, points: int, playerId: string, displayName: string}> */
+    protected function gamePlacements(SessionGameEntity $sessionGame): array
+    {
+        if ($sessionGame->getStatus() !== GameStatus::PLAYED->value) {
+            return [];
+        }
+        $rows = [];
+        foreach ($sessionGame->getResults() ?? [] as $result) {
+            $player = $result->getPlayer();
+            $rows[] = [
+                'place' => $result->getPlace(),
+                'points' => $result->getPoints(),
+                'playerId' => $result->getPlayerId(),
+                'displayName' => $player === null ? 'Unbekannter Spieler' : PlayerDisplayName::of($player),
+            ];
+        }
+        usort($rows, static fn (array $a, array $b): int =>
+            $a['place'] <=> $b['place']
+            ?: PlayerDisplayName::compare($a['displayName'], $b['displayName'])
+            ?: strcmp($a['playerId'], $b['playerId']));
+
+        return $rows;
     }
 
     /** @return list<array{id: string, displayName: string}> participants sorted by display name */

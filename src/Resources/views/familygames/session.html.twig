@@ -58,6 +58,26 @@
                             {% endif %}
                         </div>
                     </div>
+                    {% include '@FamilyGamesPlugin/familygames/game-info.html.twig' with { game: game } only %}
+                    {% if game.status == 'played' %}
+                        {% if game.results is empty %}
+                            <p class="fg-muted">Keine Platzierungen gespeichert.</p>
+                        {% else %}
+                            <table class="fg-table fg-game-results">
+                                <caption>Platzierung</caption>
+                                <thead><tr><th scope="col">Platz</th><th scope="col">Spieler</th><th scope="col" class="fg-num">Punkte</th></tr></thead>
+                                <tbody>
+                                {% for result in game.results %}
+                                    <tr class="{{ result.place in [1, 2, 3] ? 'fg-rank-' ~ result.place : '' }}">
+                                        <td><span class="fg-rank">{{ result.place }}</span></td>
+                                        <td>{{ result.displayName }}</td>
+                                        <td class="fg-num">{{ result.points }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    {% endif %}
                 </li>
             {% endfor %}
         </ul>
